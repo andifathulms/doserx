@@ -92,8 +92,8 @@ interface SiteHeaderProps {
 }
 
 const LANDING_NAV = {
-  id: { how: 'Cara kerja', sources: 'Sumber', open: 'Buka kalkulator', about: '/tentang' },
-  en: { how: 'How it works', sources: 'Sources', open: 'Open the calculator', about: '/en/about' },
+  id: { how: 'Cara kerja', sources: 'Sumber', open: 'Buka kalkulator', short: 'Buka', about: '/tentang' },
+  en: { how: 'How it works', sources: 'Sources', open: 'Open the calculator', short: 'Open', about: '/en/about' },
 } as const
 
 export function SiteHeader({ historyCount, path, showPatient = false, landing }: SiteHeaderProps) {
@@ -131,7 +131,10 @@ export function SiteHeader({ historyCount, path, showPatient = false, landing }:
             <div className="site-header__actions">
               <ThemeToggle />
               <Link to="/obat" className="btn btn--primary site-header__cta">
-                {LANDING_NAV[landing].open}
+                <span className="site-header__cta-full">{LANDING_NAV[landing].open}</span>
+                <span className="site-header__cta-short" aria-hidden="true">
+                  {LANDING_NAV[landing].short}
+                </span>
               </Link>
             </div>
           </>

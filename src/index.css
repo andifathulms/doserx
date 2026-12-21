@@ -718,7 +718,17 @@ body {
   padding: 0 var(--sp-4);
   font-size: var(--fs-sm);
 }
-@media (max-width: 400px) { .site-header__cta { padding: 0 var(--sp-3); } }
+/* Narrow phones: the short label, kept in the accessible name by the
+   visually-hidden full one. */
+.site-header__cta-short { display: none; }
+@media (max-width: 479px) {
+  .site-header__cta { padding: 0 var(--sp-4); }
+  .site-header__cta-full {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap;
+  }
+  .site-header__cta-short { display: inline; }
+}
 
 .lp { padding-bottom: var(--sp-8); }
 
@@ -1820,7 +1830,7 @@ body {
 
 .drug-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr));
   gap: var(--sp-2);
 }
 
@@ -1857,7 +1867,8 @@ body {
    38px star lane, a name has ~92px — so long names hyphenate rather than
    breaking mid-syllable. */
 .drug-card__name {
-  overflow-wrap: break-word;
+  min-width: 0;
+  overflow-wrap: anywhere;
   hyphens: auto;
   font-size: var(--fs-base);
   font-weight: 700;
@@ -1882,7 +1893,7 @@ body {
 }
 
 /* ── Card wrapper + favorite star ─────────────────────────────────────────── */
-.drug-card-wrap { position: relative; display: flex; }
+.drug-card-wrap { position: relative; display: flex; min-width: 0; }
 .drug-card-wrap > .drug-card { width: 100%; padding-right: 38px; }
 
 /* Hit area, not glyph size: the star sits on top of a card whose entire
