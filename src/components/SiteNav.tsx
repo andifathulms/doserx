@@ -161,7 +161,7 @@ export function SiteHeader({ historyCount, path, showPatient = false, landing }:
             to={HISTORY_ITEM.href}
             className={`icon-btn icon-btn--history${historyActive ? ' icon-btn--active' : ''}`}
             aria-current={historyActive ? 'page' : undefined}
-            aria-label={historyCount > 0 ? `Riwayat, ${historyCount} tersimpan` : 'Riwayat'}
+            aria-label={historyCount > 0 ? `Riwayat, ${fmt(historyCount)} tersimpan` : 'Riwayat'}
             title="Riwayat"
           >
             <NavIcon name="riwayat" size={22} />
