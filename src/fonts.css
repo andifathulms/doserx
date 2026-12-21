@@ -1,27 +1,45 @@
-/* Self-hosted variable fonts, latin subset only.
+/* Self-hosted variable fonts, latin subset only — precached by the service
+ * worker so the app renders fully offline after its first load.
  *
  * Declared here rather than by importing the packages' own CSS: that pulls in
- * every subset (cyrillic, vietnamese, latin-ext…), and the service worker's
- * precache glob would then store all of them on every doctor's phone. The UI
- * is Indonesian and English, which latin covers; any glyph outside it (≥, ↦)
- * falls back per-character to the system stack declared in index.css.
+ * every subset (latin-ext, vietnamese…), and the precache glob would then
+ * store all of them on every doctor's phone. The UI is Indonesian and English,
+ * which latin covers; any glyph outside it (≥, ↦) falls back per-character to
+ * the system stack declared in index.css.
+ *
+ * Three families, three jobs (see DESIGN.md → Typography):
+ *   Atkinson Hyperlegible Next — every word a person reads or operates. Drawn
+ *     by the Braille Institute so I/l/1, O/0 and rn/m are told apart.
+ *   Atkinson Hyperlegible Mono — every number a clinician acts on. Same
+ *     letterforms, fixed width, so decimals and columns line up.
+ *   Source Serif 4 — landing and About headlines only (the weight-only file,
+ *     not the optical-size one: 51 kB instead of 122 kB in the precache).
  *
  * font-display: swap — a cold first load with no network shows the system
  * face immediately and swaps once the precached file is there. */
 @font-face {
-  font-family: 'Plus Jakarta Sans Variable';
+  font-family: 'Atkinson Hyperlegible Next Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 200 800;
-  src: url('../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2')
+  src: url('../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2')
     format('woff2-variations');
 }
 
 @font-face {
-  font-family: 'JetBrains Mono Variable';
+  font-family: 'Atkinson Hyperlegible Mono Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 800;
-  src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
+  font-weight: 200 800;
+  src: url('../node_modules/@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2')
+    format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2')
     format('woff2-variations');
 }

@@ -1,3 +1,4 @@
+import { fmt } from './format'
 /**
  * Electrolyte corrections — pure, like every other engine: no DOM, no React,
  * a step trail for the derivation line, and a typed error instead of NaN.
@@ -41,11 +42,11 @@ export function sodiumBolus(weight: number): SodiumBolusResult | ElectrolyteErro
   const raw = NA_BOLUS_ML_PER_KG * weight
   const volumeMl = round(Math.min(raw, NA_BOLUS_MAX_ML))
   const steps: ElectrolyteStep[] = [
-    { expression: `${NA_BOLUS_ML_PER_KG} mL/kg × ${weight} kg`, result: `${round(raw)} mL` },
+    { expression: `${fmt(NA_BOLUS_ML_PER_KG)} mL/kg × ${fmt(weight)} kg`, result: `${fmt(round(raw))} mL` },
   ]
-  if (raw > NA_BOLUS_MAX_ML) steps.push({ expression: `maks ${NA_BOLUS_MAX_ML} mL`, result: `${volumeMl} mL` })
+  if (raw > NA_BOLUS_MAX_ML) steps.push({ expression: `maks ${fmt(NA_BOLUS_MAX_ML)} mL`, result: `${fmt(volumeMl)} mL` })
   const sodiumMeq = round(volumeMl * NACL3_MEQ_PER_ML)
-  steps.push({ expression: `${volumeMl} mL × ${NACL3_MEQ_PER_ML} mEq/mL (NaCl 3%)`, result: `${sodiumMeq} mEq Na` })
+  steps.push({ expression: `${fmt(volumeMl)} mL × ${fmt(NACL3_MEQ_PER_ML)} mEq/mL (NaCl 3%)`, result: `${fmt(sodiumMeq)} mEq Na` })
   return { valid: true, volumeMl, sodiumMeq, capped: raw > NA_BOLUS_MAX_ML, steps }
 }
 
@@ -87,12 +88,12 @@ export function sodiumDeficit(input: SodiumDeficitInput): SodiumDeficitResult | 
     minHours,
     rateMlPerHr,
     steps: [
-      { expression: `${tbwFraction} × ${weight} kg`, result: `${round(tbw)} L cairan tubuh total` },
-      { expression: `${round(tbw)} L × (${target} − ${current}) mEq/L`, result: `${deficitMeq} mEq Na` },
-      { expression: `${deficitMeq} mEq ÷ ${NACL3_MEQ_PER_ML} mEq/mL`, result: `${volumeMl} mL NaCl 3%` },
+      { expression: `${fmt(tbwFraction)} × ${fmt(weight)} kg`, result: `${fmt(round(tbw))} L cairan tubuh total` },
+      { expression: `${fmt(round(tbw))} L × (${fmt(target)} − ${fmt(current)}) mEq/L`, result: `${fmt(deficitMeq)} mEq Na` },
+      { expression: `${fmt(deficitMeq)} mEq ÷ ${fmt(NACL3_MEQ_PER_ML)} mEq/mL`, result: `${fmt(volumeMl)} mL NaCl 3%` },
       {
-        expression: `naik ${rise} mEq/L, maks ${NA_MAX_RISE_PER_24H} mEq/L per 24 jam`,
-        result: `≥ ${minHours} jam (≈ ${rateMlPerHr} mL/jam)`,
+        expression: `naik ${fmt(rise)} mEq/L, maks ${fmt(NA_MAX_RISE_PER_24H)} mEq/L per 24 jam`,
+        result: `≥ ${fmt(minHours)} jam (≈ ${fmt(rateMlPerHr)} mL/jam)`,
       },
     ],
   }
@@ -147,14 +148,14 @@ export function potassiumCorrection(input: PotassiumInput): PotassiumResult | El
   const rateMeqPerKgHr = round(doseMeq / hours / weight, 2)
 
   const steps: ElectrolyteStep[] = [
-    { expression: `${meqPerKg} mEq/kg × ${weight} kg`, result: `${round(raw)} mEq` },
+    { expression: `${fmt(meqPerKg)} mEq/kg × ${fmt(weight)} kg`, result: `${fmt(round(raw))} mEq` },
   ]
-  if (raw > KCL_MAX_DOSE_MEQ) steps.push({ expression: `maks ${KCL_MAX_DOSE_MEQ} mEq per pemberian`, result: `${doseMeq} mEq` })
+  if (raw > KCL_MAX_DOSE_MEQ) steps.push({ expression: `maks ${fmt(KCL_MAX_DOSE_MEQ)} mEq per pemberian`, result: `${fmt(doseMeq)} mEq` })
   steps.push(
-    { expression: `${doseMeq} mEq ÷ ${stockMeqPerMl} mEq/mL`, result: `${kclMl} mL KCl` },
-    { expression: `${doseMeq} mEq ÷ (${bagMl} + ${kclMl}) mL × 1000`, result: `${finalMeqPerL} mEq/L` },
-    { expression: `${round(bagMl + kclMl)} mL ÷ ${hours} jam`, result: `${rateMlPerHr} mL/jam` },
-    { expression: `${doseMeq} mEq ÷ ${hours} jam ÷ ${weight} kg`, result: `${rateMeqPerKgHr} mEq/kg/jam` },
+    { expression: `${fmt(doseMeq)} mEq ÷ ${fmt(stockMeqPerMl)} mEq/mL`, result: `${fmt(kclMl)} mL KCl` },
+    { expression: `${fmt(doseMeq)} mEq ÷ (${fmt(bagMl)} + ${fmt(kclMl)}) mL × 1000`, result: `${fmt(finalMeqPerL)} mEq/L` },
+    { expression: `${fmt(round(bagMl + kclMl))} mL ÷ ${fmt(hours)} jam`, result: `${fmt(rateMlPerHr)} mL/jam` },
+    { expression: `${fmt(doseMeq)} mEq ÷ ${fmt(hours)} jam ÷ ${fmt(weight)} kg`, result: `${fmt(rateMeqPerKgHr)} mEq/kg/jam` },
   )
 
   return {

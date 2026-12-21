@@ -1,4 +1,5 @@
 import { InfusionDoseUnit, isWeightFreeUnit } from '../data/infusionDrugs'
+import { fmt } from './format'
 
 export interface InfusionInput {
   weight: number          // kg
@@ -63,22 +64,22 @@ export function calculateInfusion(input: InfusionInput): InfusionResult | Infusi
     case 'mcg/kg/hr':
       dosePerMin_perKg = dose / 60
       steps.push({
-        expression: `${dose} mcg/kg/jam ÷ 60 mnt`,
-        result: `${round4(dosePerMin_perKg)} mcg/kg/mnt`,
+        expression: `${fmt(dose)} mcg/kg/jam ÷ 60 mnt`,
+        result: `${fmt(round4(dosePerMin_perKg))} mcg/kg/mnt`,
       })
       break
     case 'mg/kg/hr':
       dosePerMin_perKg = (dose * 1000) / 60  // convert mg→mcg, hr→min
       steps.push({
-        expression: `${dose} mg/kg/jam × 1000 mcg/mg ÷ 60 mnt`,
-        result: `${round4(dosePerMin_perKg)} mcg/kg/mnt`,
+        expression: `${fmt(dose)} mg/kg/jam × 1000 mcg/mg ÷ 60 mnt`,
+        result: `${fmt(round4(dosePerMin_perKg))} mcg/kg/mnt`,
       })
       break
     case 'unit/kg/hr':
       dosePerMin_perKg = dose / 60
       steps.push({
-        expression: `${dose} unit/kg/jam ÷ 60 mnt`,
-        result: `${round4(dosePerMin_perKg)} unit/kg/mnt`,
+        expression: `${fmt(dose)} unit/kg/jam ÷ 60 mnt`,
+        result: `${fmt(round4(dosePerMin_perKg))} unit/kg/mnt`,
       })
       break
     default:
@@ -92,33 +93,33 @@ export function calculateInfusion(input: InfusionInput): InfusionResult | Infusi
 
   if (isMg) {
     steps.push({
-      expression: `Stok ${stockConcentration} mg/mL × 1000 mcg/mg`,
-      result: `${round4(stockConc_base)} mcg/mL`,
+      expression: `Stok ${fmt(stockConcentration)} mg/mL × 1000 mcg/mg`,
+      result: `${fmt(round4(stockConc_base))} mcg/mL`,
     })
   }
 
   const totalDosePerMin = dosePerMin_perKg * weight // mcg/min total patient dose
   steps.push({
-    expression: `${round4(dosePerMin_perKg)} ${baseUnit}/kg/mnt × ${weight} kg`,
-    result: `${round4(totalDosePerMin)} ${baseUnit}/mnt`,
+    expression: `${fmt(round4(dosePerMin_perKg))} ${baseUnit}/kg/mnt × ${fmt(weight)} kg`,
+    result: `${fmt(round4(totalDosePerMin))} ${baseUnit}/mnt`,
   })
 
   // Rate = (dose mcg/min) / (concentration mcg/mL) → mL/min → ×60 → mL/hr
   const ratePerHr = round2((totalDosePerMin / stockConc_base) * 60)
   steps.push({
-    expression: `${round4(totalDosePerMin)} ${baseUnit}/mnt ÷ ${round4(stockConc_base)} ${baseUnit}/mL × 60 mnt`,
-    result: `${ratePerHr} mL/jam`,
+    expression: `${fmt(round4(totalDosePerMin))} ${baseUnit}/mnt ÷ ${fmt(round4(stockConc_base))} ${baseUnit}/mL × 60 mnt`,
+    result: `${fmt(ratePerHr)} mL/jam`,
   })
 
   const dropsMacro = round1((ratePerHr / 60) * 20)  // macro 20 gtt/mL
   const dropsMicro = round1((ratePerHr / 60) * 60)  // micro 60 gtt/mL
   steps.push({
-    expression: `${ratePerHr} mL/jam ÷ 60 mnt × 20 tetes/mL (makro)`,
-    result: `${dropsMacro} tpm`,
+    expression: `${fmt(ratePerHr)} mL/jam ÷ 60 mnt × 20 tetes/mL (makro)`,
+    result: `${fmt(dropsMacro)} tpm`,
   })
   steps.push({
-    expression: `${ratePerHr} mL/jam ÷ 60 mnt × 60 tetes/mL (mikro)`,
-    result: `${dropsMicro} tpm`,
+    expression: `${fmt(ratePerHr)} mL/jam ÷ 60 mnt × 60 tetes/mL (mikro)`,
+    result: `${fmt(dropsMicro)} tpm`,
   })
 
   // Dose × weight stays in the dose's own time base. This used to relabel
@@ -145,30 +146,30 @@ function calculateWeightFree(input: InfusionInput): InfusionResult {
   if (doseUnit === 'mg/hr') {
     dosePerMin = (dose * 1000) / 60
     steps.push({
-      expression: `${dose} mg/jam × 1000 mcg/mg ÷ 60 mnt (tanpa berat badan)`,
-      result: `${round4(dosePerMin)} mcg/mnt`,
+      expression: `${fmt(dose)} mg/jam × 1000 mcg/mg ÷ 60 mnt (tanpa berat badan)`,
+      result: `${fmt(round4(dosePerMin))} mcg/mnt`,
     })
   } else {
     dosePerMin = dose
-    steps.push({ expression: `${dose} mcg/mnt (tanpa berat badan)`, result: `${dose} mcg/mnt` })
+    steps.push({ expression: `${fmt(dose)} mcg/mnt (tanpa berat badan)`, result: `${fmt(dose)} mcg/mnt` })
   }
   const stockIsMg = doseUnit === 'mg/hr'
   const stockMcg = stockIsMg ? stockConcentration * 1000 : stockConcentration
   if (stockIsMg) {
     steps.push({
-      expression: `Stok ${stockConcentration} mg/mL × 1000 mcg/mg`,
-      result: `${round4(stockMcg)} mcg/mL`,
+      expression: `Stok ${fmt(stockConcentration)} mg/mL × 1000 mcg/mg`,
+      result: `${fmt(round4(stockMcg))} mcg/mL`,
     })
   }
   const ratePerHr = round2((dosePerMin / stockMcg) * 60)
   steps.push({
-    expression: `${round4(dosePerMin)} mcg/mnt ÷ ${round4(stockMcg)} mcg/mL × 60 mnt`,
-    result: `${ratePerHr} mL/jam`,
+    expression: `${fmt(round4(dosePerMin))} mcg/mnt ÷ ${fmt(round4(stockMcg))} mcg/mL × 60 mnt`,
+    result: `${fmt(ratePerHr)} mL/jam`,
   })
   const dropsMacro = round1((ratePerHr / 60) * 20)
   const dropsMicro = round1((ratePerHr / 60) * 60)
-  steps.push({ expression: `${ratePerHr} mL/jam ÷ 60 mnt × 20 tetes/mL (makro)`, result: `${dropsMacro} tpm` })
-  steps.push({ expression: `${ratePerHr} mL/jam ÷ 60 mnt × 60 tetes/mL (mikro)`, result: `${dropsMicro} tpm` })
+  steps.push({ expression: `${fmt(ratePerHr)} mL/jam ÷ 60 mnt × 20 tetes/mL (makro)`, result: `${fmt(dropsMacro)} tpm` })
+  steps.push({ expression: `${fmt(ratePerHr)} mL/jam ÷ 60 mnt × 60 tetes/mL (mikro)`, result: `${fmt(dropsMicro)} tpm` })
   return {
     valid: true,
     ratePerHr,

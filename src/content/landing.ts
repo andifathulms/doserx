@@ -1,4 +1,5 @@
 import { CATALOG_STATS } from '../data/landing-facts'
+import { fmt } from '../lib/format'
 
 /**
  * Landing copy, both languages in one file.
@@ -12,7 +13,8 @@ import { CATALOG_STATS } from '../data/landing-facts'
  *
  * The figures come from data/landing-facts — a catalog subset whose every value
  * is asserted against the real catalog by a test, so the landing can state them
- * without pulling all 92 drugs onto its critical path.
+ * without pulling the whole catalog onto its critical path. Nothing here is a
+ * testimonial, a logo or a claim the catalog cannot back.
  */
 
 export type Lang = 'id' | 'en'
@@ -25,26 +27,36 @@ export const CATALOG_FACTS = {
   drugs: drugCount,
   groups: groupCount,
   sources,
-  calculators: 4,
+  calculators: 5,
+}
+
+interface Titled {
+  title: string
+  body: string
 }
 
 interface LandingCopy {
+  nav: { how: string; sources: string; open: string }
   eyebrow: string
   title: string
-  titleAccent: string
   lede: string
   ctaPrimary: string
   ctaSecondary: string
-  demoTitle: string
-  demoNote: string
-  chainTitle: string
-  chainLede: string
-  chain: { label: string; detail: string }[]
-  factsTitle: string
-  facts: { value: string; label: string; href?: string }[]
-  trustTitle: string
-  trust: { title: string; body: string }[]
+  proof: string[]
   disclaimer: string
+  stepsTitle: string
+  steps: Titled[]
+  workingTitle: string
+  workingLede: string
+  workingNotes: Titled[]
+  localTitle: string
+  localLede: string
+  local: (Titled & { example: string })[]
+  reviewTitle: string
+  reviewBody: string
+  facts: { value: string; label: string; href?: string }[]
+  anywhereTitle: string
+  anywhere: Titled[]
   closingTitle: string
   closingBody: string
   closingCta: string
@@ -52,115 +64,196 @@ interface LandingCopy {
 
 export const LANDING: Record<Lang, LandingCopy> = {
   id: {
-    eyebrow: 'Kalkulator dosis klinis',
-    title: 'Berat badan masuk, ',
-    titleAccent: 'dosis siap pakai keluar.',
+    nav: { how: 'Cara kerja', sources: 'Sumber', open: 'Buka kalkulator' },
+    eyebrow: 'Kalkulator dosis berbasis berat badan',
+    title: 'Dosis yang benar, dalam sepuluh detik.',
     lede:
-      'Masukkan berat badan pasien, dapatkan dosis dalam mg, volume dalam mL, dan takaran ' +
-      'sediaan yang benar-benar ada di apotek, lengkap dengan cara hitungnya.',
+      'Untuk dokter di Indonesia: masukkan berat badan pasien, dapatkan dosis dalam mg, volume ' +
+      'dalam mL, dan takaran sediaan yang benar-benar ada di apotek — lengkap dengan cara hitungnya.',
     ctaPrimary: 'Buka kalkulator',
-    ctaSecondary: 'Cara kerja & sumber',
-    demoTitle: 'Coba sekarang',
-    demoNote: 'Ubah berat badannya, semua angka di bawah ikut berubah.',
-    chainTitle: 'Setiap angka bisa ditelusuri',
-    chainLede:
-      'Dosis bukan hasil tebakan yang muncul begitu saja. Ini rantai perhitungannya, ' +
-      'dan aplikasi menampilkan setiap langkahnya, termasuk saat dosis dibatasi maksimum.',
-    chain: [
-      { label: 'Berat badan × mg/kg/hari', detail: 'Dosis harian total' },
-      { label: '÷ frekuensi', detail: 'Dosis per kali pemberian' },
-      { label: '÷ konsentrasi stok', detail: 'Volume dalam mL' },
-      { label: '→ sediaan nyata', detail: 'Tablet, sirup, atau supp yang ada' },
-    ],
-    factsTitle: 'Isi katalog',
-    facts: [
-      { value: String(drugCount), label: 'obat', href: '/obat' },
-      { value: String(groupCount), label: 'golongan klinis', href: '/obat' },
-      { value: String(sources.length), label: 'sumber acuan' },
-      { value: '5', label: 'alat hitung', href: '/obat' },
-    ],
-    trustTitle: 'Yang perlu Anda tahu',
-    trust: [
-      {
-        title: 'Setiap dosis ada sumbernya',
-        body: `Nilai dosis mengacu pada ${sources.join(', ')}, dicantumkan langsung di tempat angkanya muncul, bukan di catatan kaki.`,
-      },
-      {
-        title: 'Tidak ada data yang keluar dari perangkat',
-        body:
-          'Semua perhitungan berjalan di browser Anda. Tidak ada server, tidak ada akun, ' +
-          'tidak ada pelacakan. Riwayat tersimpan hanya di perangkat ini.',
-      },
-      {
-        title: 'Bisa dipakai tanpa internet',
-        body:
-          'Setelah dibuka sekali, aplikasi bisa dipasang ke layar utama dan tetap berjalan ' +
-          'penuh saat sinyal hilang, termasuk seluruh katalog obatnya.',
-      },
-    ],
+    ctaSecondary: 'Lihat cara kerjanya',
+    proof: ['Anak dan dewasa', 'Puyer, cairan, drip', 'Gratis, tanpa akun', 'Bekerja offline'],
     disclaimer:
       'DoseRx adalah alat bantu hitung, bukan sistem pendukung keputusan klinis atau resep. ' +
       'Nilai preset adalah referensi umum; verifikasi setiap dosis dengan panduan institusi ' +
       'dan penilaian klinis Anda sebelum digunakan.',
+    stepsTitle: 'Tiga ketukan, bukan formulir',
+    steps: [
+      {
+        title: 'Masukkan berat badan',
+        body: 'Sekali saja, di bagian atas. Berat itu dipakai oleh setiap obat, paket darurat, puyer dan cairan.',
+      },
+      {
+        title: 'Pilih obat',
+        body: 'Dosis tiap obat sudah tampil di daftar. Cari dengan nama generik, merek, atau keluhan.',
+      },
+      {
+        title: 'Baca dosis dan jejak hitungnya',
+        body: 'Satu angka besar untuk diberikan, volume yang ditarik, dan setiap langkah yang menghasilkannya.',
+      },
+    ],
+    workingTitle: 'Setiap angka bisa ditelusuri',
+    workingLede:
+      'Dosis bukan hasil tebakan yang muncul begitu saja. Aplikasi menampilkan rantai hitungnya — ' +
+      'termasuk di titik mana dosis maksimum mengambil alih.',
+    workingNotes: [
+      {
+        title: 'Batas maksimum terlihat',
+        body: 'Saat dosis dibatasi, angka aslinya dicoret di sebelah angka yang dipakai, dan panel jawaban diberi tanda.',
+      },
+      {
+        title: 'Rentang, bukan klaim aman',
+        body: 'Skala posisi dosis menunjukkan rentang yang dipublikasikan sumbernya — bukan penilaian aman atau tidak aman.',
+      },
+      {
+        title: 'Pembulatan yang jujur',
+        body: 'Tablet hanya bisa dibelah ¼, ½, ¾. Dosis yang benar-benar diberikan dan selisihnya ikut ditampilkan.',
+      },
+    ],
+    localTitle: 'Dibuat untuk praktik di Indonesia',
+    localLede:
+      'Kalkulator mg/kg umum tidak tahu sediaan apa yang ada di apotek Anda. DoseRx tahu.',
+    local: [
+      {
+        title: 'Acuan lokal',
+        body: `Dosis mengacu pada ${sources.join(', ')} — dicantumkan di tempat angkanya muncul.`,
+        example: 'Acuan dosis IDAI',
+      },
+      {
+        title: 'Racik puyer',
+        body: 'Gabungkan beberapa obat menjadi satu resep per bungkus, dengan pecahan tablet yang bisa dibelah.',
+        example: '½ tab 500 mg × 10 bungkus',
+      },
+      {
+        title: 'Sediaan nyata',
+        body: 'Hasil diterjemahkan ke takaran sirup, drop, tablet atau supp yang benar-benar tersedia.',
+        example: '7,5 mL sirup 125 mg/5 mL',
+      },
+    ],
+    reviewTitle: 'Ditinjau, bukan disalin',
+    reviewBody:
+      'Obat, rute dan aturan baru masuk sebagai draf dengan sumber yang dikutip, dan tidak tampil ' +
+      'sampai klinisi memeriksanya. Angka di bawah dihitung dari katalog itu sendiri.',
+    facts: [
+      { value: fmt(drugCount), label: 'obat', href: '/obat' },
+      { value: fmt(groupCount), label: 'golongan klinis', href: '/obat' },
+      { value: fmt(sources.length), label: 'sumber acuan', href: '/tentang' },
+      { value: '5', label: 'alat hitung', href: '/obat' },
+    ],
+    anywhereTitle: 'Bekerja di mana saja',
+    anywhere: [
+      {
+        title: 'Tanpa internet',
+        body: 'Setelah dibuka sekali, seluruh katalog tetap berjalan saat sinyal hilang di bangsal.',
+      },
+      {
+        title: 'Tidak ada data yang keluar',
+        body: 'Semua perhitungan berjalan di perangkat Anda. Tidak ada server, akun, atau pelacakan.',
+      },
+      {
+        title: 'Pasang ke layar utama',
+        body: 'Buka langsung ke daftar obat, satu ketukan dari layar utama ponsel Anda.',
+      },
+    ],
     closingTitle: 'Siap menghitung?',
     closingBody: 'Tidak perlu daftar, tidak perlu pasang apa pun.',
-    closingCta: 'Mulai hitung dosis',
+    closingCta: 'Buka kalkulator',
   },
 
   en: {
-    eyebrow: 'Clinical dose calculator',
-    title: 'Weight in, ',
-    titleAccent: 'ready-to-give dose out.',
+    nav: { how: 'How it works', sources: 'Sources', open: 'Open the calculator' },
+    eyebrow: 'Weight-based dose calculator',
+    title: 'The right dose, in ten seconds.',
     lede:
-      "Enter a patient's weight and get the dose in mg, the volume in mL, and the amount of a " +
-      'real pharmacy preparation, with the working shown, not just the answer.',
+      "For doctors in Indonesia: enter a patient's weight and get the dose in mg, the volume in " +
+      'mL, and the amount of a real pharmacy preparation — with the working shown, not just the answer.',
     ctaPrimary: 'Open the calculator',
-    ctaSecondary: 'How it works & sources',
-    demoTitle: 'Try it',
-    demoNote: 'Change the weight, every number below re-derives.',
-    chainTitle: 'Every number is traceable',
-    chainLede:
-      'A dose is a derivation, not a lookup. This is the chain, and the app shows every step ' +
-      'of it, including where a maximum caps the result.',
-    chain: [
-      { label: 'weight × mg/kg/day', detail: 'total daily dose' },
-      { label: '÷ frequency', detail: 'dose per administration' },
-      { label: '÷ stock concentration', detail: 'volume in mL' },
-      { label: '→ real preparation', detail: 'the tablet, syrup or supp on hand' },
-    ],
-    factsTitle: "What's in it",
-    facts: [
-      { value: String(drugCount), label: 'drugs', href: '/obat' },
-      { value: String(groupCount), label: 'clinical groups', href: '/obat' },
-      { value: String(sources.length), label: 'reference sources' },
-      { value: '5', label: 'calculators', href: '/obat' },
-    ],
-    trustTitle: 'What you should know',
-    trust: [
-      {
-        title: 'Every dose cites its source',
-        body: `Dosing values follow ${sources.join(', ')}, shown where the number appears, not in a footnote.`,
-      },
-      {
-        title: 'Nothing leaves the device',
-        body:
-          'Every calculation runs in your browser. No server, no account, no tracking. ' +
-          'History is stored on this device only.',
-      },
-      {
-        title: 'Works without a connection',
-        body:
-          'After one visit it installs to a home screen and keeps working with no signal, ' +
-          'the entire drug catalog included.',
-      },
-    ],
+    ctaSecondary: 'See how it works',
+    proof: ['Children and adults', 'Compounding, fluids, drips', 'Free, no account', 'Works offline'],
     disclaimer:
       'DoseRx is a calculation aid, not a clinical decision support or prescribing system. ' +
       'Preset values are general references; verify every dose against your institutional ' +
       'guidelines and clinical judgement before use.',
+    stepsTitle: 'Three taps, not a form',
+    steps: [
+      {
+        title: 'Enter the weight',
+        body: 'Once, at the top. Every drug, emergency pack, compounded powder and fluid uses it.',
+      },
+      {
+        title: 'Pick the drug',
+        body: 'Every drug already shows its dose in the list. Search by generic name, brand or complaint.',
+      },
+      {
+        title: 'Read the dose and its working',
+        body: 'One large number to give, the volume to draw up, and every step that produced it.',
+      },
+    ],
+    workingTitle: 'Every number is traceable',
+    workingLede:
+      'A dose is a derivation, not a lookup. The app shows the chain — including the point where a ' +
+      'maximum takes over.',
+    workingNotes: [
+      {
+        title: 'Caps are visible',
+        body: 'When a maximum applies, the original figure is struck through beside the one used, and the answer is flagged.',
+      },
+      {
+        title: 'A range, not a safety claim',
+        body: "The dose-position scale shows the source's published range — not a safe/unsafe judgement.",
+      },
+      {
+        title: 'Honest rounding',
+        body: 'Tablets split into ¼, ½, ¾. The dose actually delivered, and the gap, are shown too.',
+      },
+    ],
+    localTitle: 'Built for Indonesian practice',
+    localLede: 'A generic mg/kg calculator does not know what is on your pharmacy shelf. DoseRx does.',
+    local: [
+      {
+        title: 'Local references',
+        body: `Dosing follows ${sources.join(', ')} — cited where the number appears.`,
+        example: 'Acuan dosis IDAI',
+      },
+      {
+        title: 'Compounded powders',
+        body: 'Combine several drugs into one per-sachet recipe (puyer), with tablet fractions you can actually split.',
+        example: '½ tab 500 mg × 10 sachets',
+      },
+      {
+        title: 'Real preparations',
+        body: 'Results translate into the syrup, drops, tablet or suppository actually available.',
+        example: '7,5 mL syrup 125 mg/5 mL',
+      },
+    ],
+    reviewTitle: 'Reviewed, not scraped',
+    reviewBody:
+      'New drugs, routes and rules enter as drafts with a cited source and stay hidden until a ' +
+      'clinician signs them off. The figures below are counted from the catalog itself.',
+    facts: [
+      { value: fmt(drugCount), label: 'drugs', href: '/obat' },
+      { value: fmt(groupCount), label: 'clinical groups', href: '/obat' },
+      { value: fmt(sources.length), label: 'reference sources', href: '/en/about' },
+      { value: '5', label: 'calculators', href: '/obat' },
+    ],
+    anywhereTitle: 'Works anywhere',
+    anywhere: [
+      {
+        title: 'No connection needed',
+        body: 'After one visit the whole catalog keeps working when the ward signal drops.',
+      },
+      {
+        title: 'Nothing leaves the device',
+        body: 'Every calculation runs on your device. No server, no account, no tracking.',
+      },
+      {
+        title: 'Install to the home screen',
+        body: 'Opens straight into the drug list, one tap from your phone’s home screen.',
+      },
+    ],
     closingTitle: 'Ready to calculate?',
     closingBody: 'No sign-up, nothing to install.',
-    closingCta: 'Start calculating',
+    closingCta: 'Open the calculator',
   },
 }
 

@@ -2,6 +2,7 @@ import { DRUG_PRESETS } from '../data/drugs'
 import { groupOf } from '../data/categories'
 import { LIVE_CATALOG, LIVE_INFUSIONS } from '../data/catalog'
 import { Lang } from './landing'
+import { fmt } from '../lib/format'
 
 /**
  * Methodology page copy.
@@ -72,7 +73,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       'belum punya rujukan.',
 
     sourcesTitle: 'Sumber acuan dosis',
-    sourcesLede: `Setiap obat di katalog mencantumkan acuan dosisnya, dan acuan itu ditampilkan di tempat angkanya muncul — bukan di catatan kaki. Dari ${ABOUT_FACTS.doseRegimens} regimen dosis pada ${ABOUT_FACTS.drugs} obat, berikut pembagiannya:`,
+    sourcesLede: `Setiap obat di katalog mencantumkan acuan dosisnya, dan acuan itu ditampilkan di tempat angkanya muncul — bukan di catatan kaki. Dari ${fmt(ABOUT_FACTS.doseRegimens)} regimen dosis pada ${fmt(ABOUT_FACTS.drugs)} obat, berikut pembagiannya:`,
     sourcesColDrug: 'Sumber',
     sourcesColCount: 'Jumlah regimen',
 
@@ -89,7 +90,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
         title: '2. Batas maksimum',
         body: [
           'Bila dosis harian melampaui batas maksimum obat, dosis dipotong ke batas itu dan ditandai.',
-          `${ABOUT_FACTS.withMax} dari ${ABOUT_FACTS.doseRegimens} regimen dosis punya batas maksimum harian atau per kali. Aplikasi juga menghitung pada berat berapa batas itu mulai berlaku, karena di atas berat tersebut dosis berhenti mengikuti berat badan.`,
+          `${fmt(ABOUT_FACTS.withMax)} dari ${fmt(ABOUT_FACTS.doseRegimens)} regimen dosis punya batas maksimum harian atau per kali. Aplikasi juga menghitung pada berat berapa batas itu mulai berlaku, karena di atas berat tersebut dosis berhenti mengikuti berat badan.`,
         ],
       },
       {
@@ -100,7 +101,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
         title: '4. Volume',
         body: [
           'Dosis per kali ÷ konsentrasi stok (mg/mL) = volume dalam mL.',
-          `Konsentrasi tergantung sediaan yang ada di tangan Anda, jadi katalog hanya menyimpannya untuk ${ABOUT_FACTS.withConcentration} regimen; sisanya Anda isi sendiri.`,
+          `Konsentrasi tergantung sediaan yang ada di tangan Anda, jadi katalog hanya menyimpannya untuk ${fmt(ABOUT_FACTS.withConcentration)} regimen; sisanya Anda isi sendiri.`,
         ],
       },
       {
@@ -133,7 +134,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       },
       {
         title: 'Infus',
-        body: `Tetes per menit memakai faktor set infus 20 tetes/mL (makro) dan 60 tetes/mL (mikro); set yang Anda pakai bisa berbeda. Konsentrasi awal tiap obat mengasumsikan pengenceran tertentu, yang ditampilkan di sebelah kolomnya. ${ABOUT_FACTS.infusionUncited} dari ${ABOUT_FACTS.infusionDrugs} obat drip belum mencantumkan sumber acuan — kekurangan yang belum dilengkapi.`,
+        body: `Tetes per menit memakai faktor set infus 20 tetes/mL (makro) dan 60 tetes/mL (mikro); set yang Anda pakai bisa berbeda. Konsentrasi awal tiap obat mengasumsikan pengenceran tertentu, yang ditampilkan di sebelah kolomnya. ${fmt(ABOUT_FACTS.infusionUncited)} dari ${fmt(ABOUT_FACTS.infusionDrugs)} obat drip belum mencantumkan sumber acuan — kekurangan yang belum dilengkapi.`,
       },
     ],
 
@@ -174,7 +175,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       'importantly — where this app rounds, estimates, assumes, or has no citation yet.',
 
     sourcesTitle: 'Dosing references',
-    sourcesLede: `Every drug in the catalog names its dosing reference, and that reference is shown where the number appears rather than in a footnote. Across ${ABOUT_FACTS.doseRegimens} dose regimens on ${ABOUT_FACTS.drugs} drugs:`,
+    sourcesLede: `Every drug in the catalog names its dosing reference, and that reference is shown where the number appears rather than in a footnote. Across ${fmt(ABOUT_FACTS.doseRegimens)} dose regimens on ${fmt(ABOUT_FACTS.drugs)} drugs:`,
     sourcesColDrug: 'Source',
     sourcesColCount: 'Regimens',
 
@@ -191,7 +192,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
         title: '2. Maximum',
         body: [
           'If the daily dose exceeds the drug’s ceiling it is capped there and flagged.',
-          `${ABOUT_FACTS.withMax} of ${ABOUT_FACTS.doseRegimens} dose regimens carry a daily or single-dose maximum. The app also computes the weight at which that ceiling starts binding, because above it the dose stops following body weight.`,
+          `${fmt(ABOUT_FACTS.withMax)} of ${fmt(ABOUT_FACTS.doseRegimens)} dose regimens carry a daily or single-dose maximum. The app also computes the weight at which that ceiling starts binding, because above it the dose stops following body weight.`,
         ],
       },
       {
@@ -202,7 +203,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
         title: '4. Volume',
         body: [
           'Dose per administration ÷ stock concentration (mg/mL) = volume in mL.',
-          `Concentration depends on the preparation in your hand, so the catalog stores it for only ${ABOUT_FACTS.withConcentration} regimens; you supply the rest.`,
+          `Concentration depends on the preparation in your hand, so the catalog stores it for only ${fmt(ABOUT_FACTS.withConcentration)} regimens; you supply the rest.`,
         ],
       },
       {
@@ -234,7 +235,7 @@ export const ABOUT: Record<Lang, AboutCopy> = {
       },
       {
         title: 'Infusions',
-        body: `Drops per minute assume a giving set of 20 drops/mL (macro) or 60 drops/mL (micro); yours may differ. Each drug's default concentration assumes a specific dilution, which is stated next to the field. ${ABOUT_FACTS.infusionUncited} of ${ABOUT_FACTS.infusionDrugs} drips do not yet cite a source — an acknowledged gap.`,
+        body: `Drops per minute assume a giving set of 20 drops/mL (macro) or 60 drops/mL (micro); yours may differ. Each drug's default concentration assumes a specific dilution, which is stated next to the field. ${fmt(ABOUT_FACTS.infusionUncited)} of ${fmt(ABOUT_FACTS.infusionDrugs)} drips do not yet cite a source — an acknowledged gap.`,
       },
     ],
 

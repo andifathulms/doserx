@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { parseNum } from './format'
 import { PACKS } from '../data/packs'
 import { LIVE_CATALOG, REVIEW_CATALOG } from '../data/catalog'
 import { packLine } from './packDose'
@@ -36,7 +37,7 @@ describe('Darurat packs', () => {
           expect(line.pending, `${line.key}`).toBeUndefined()
           expect(line.primary, `${line.key} @ ${w}`).toBeDefined()
           expect(line.primary!.value, `${line.key} @ ${w}`).not.toMatch(/NaN|Infinity/)
-          expect(Number(line.primary!.value), `${line.key} @ ${w}`).toBeGreaterThan(0)
+          expect(parseNum(line.primary!.value), `${line.key} @ ${w}`).toBeGreaterThan(0)
         }
       }
     }
@@ -58,8 +59,8 @@ describe('Darurat packs', () => {
     const anaf = PACKS.find((p) => p.id === 'anafilaksis')!
     const line = packLine(anaf.sections[0].rows[0], LIVE_CATALOG, 14, 'anak', false)
     expect(line.pending).toBeUndefined()
-    expect(line.primary).toEqual({ value: '0.14', unit: 'mL' })
-    expect(line.secondary).toEqual({ value: '0.14', unit: 'mg' })
+    expect(line.primary).toEqual({ value: '0,14', unit: 'mL' })
+    expect(line.secondary).toEqual({ value: '0,14', unit: 'mg' })
   })
 
   it('caps a formula row at its ceiling (defibrillation 2 J/kg, max 200 J)', () => {
@@ -83,7 +84,7 @@ describe('pack row details', () => {
   it('draws midazolam up from its single listed ampoule strength (5 mg/mL)', () => {
     const kejang = PACKS.find((p) => p.id === 'kejang')!
     const mida = packLine(kejang.sections[1].rows[1], LIVE_CATALOG, 20, 'anak', false)
-    expect(mida.primary).toEqual({ value: '0.8', unit: 'mL' })
+    expect(mida.primary).toEqual({ value: '0,8', unit: 'mL' })
     expect(mida.secondary).toEqual({ value: '4', unit: 'mg' })
   })
 })

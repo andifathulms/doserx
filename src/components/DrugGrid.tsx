@@ -5,6 +5,7 @@ import { loadRecents, loadFavorites, recordRecent, toggleFavorite } from '../lib
 import { scoreDrug } from '../lib/search'
 import { COMMON_DRUG_IDS, groupOf } from '../data/categories'
 import { GroupFilter, GroupSelection, NO_GROUP, filterByGroup, groupDrugs } from './GroupFilter'
+import { fmt } from '../lib/format'
 
 // ── Single-select mode (Preset tab) ──────────────────────────────────────────
 
@@ -137,9 +138,9 @@ export function DrugGrid(props: DrugGridProps) {
           <span className="drug-card__route">{drug.route}</span>
           {(drug.minAgeMonths || drug.minWeightKg) && (
             <span className="drug-card__gate">
-              {drug.minAgeMonths ? `≥${drug.minAgeMonths < 12 ? `${drug.minAgeMonths} bln` : `${drug.minAgeMonths / 12} th`}` : ''}
+              {drug.minAgeMonths ? `≥${drug.minAgeMonths < 12 ? `${fmt(drug.minAgeMonths)} bln` : `${fmt(drug.minAgeMonths / 12)} th`}` : ''}
               {drug.minAgeMonths && drug.minWeightKg ? ' · ' : ''}
-              {drug.minWeightKg ? `≥${drug.minWeightKg} kg` : ''}
+              {drug.minWeightKg ? `≥${fmt(drug.minWeightKg)} kg` : ''}
             </span>
           )}
           {selected && (
@@ -173,24 +174,29 @@ export function DrugGrid(props: DrugGridProps) {
           {props.mode === 'multi' ? 'Pilih obat untuk racikan' : 'Pilih obat'}
         </h2>
         <p className="grid-lede__meta">
-          {drugs.length} obat siap pakai — cari nama, merek, atau keluhan, atau telusuri per kategori.
+          {fmt(drugs.length)} obat siap pakai — cari nama, merek, atau keluhan, atau telusuri per kategori.
         </p>
       </div>
 
-      <div className="drug-search-row">
+      <label className="drug-search">
+        <svg className="drug-search__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
         <input
-          className="input drug-search-input"
+          className="drug-search__input"
           type="search"
-          placeholder="Cari obat… (misal paracetamol, demam)"
+          placeholder="Cari obat… (misal parasetamol, demam)"
           value={search}
           autoFocus={props.autoFocusSearch}
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Cari obat"
+          autoComplete="off"
         />
         {props.mode === 'multi' && props.selectedIds.length > 0 && (
-          <span className="drug-selected-count">{props.selectedIds.length} dipilih</span>
+          <span className="drug-selected-count">{fmt(props.selectedIds.length)} dipilih</span>
         )}
-      </div>
+      </label>
 
       <GroupFilter drugs={drugs} value={sel} onChange={setSel} />
 
@@ -218,7 +224,7 @@ export function DrugGrid(props: DrugGridProps) {
           <p className="empty-hint">Tidak ada hasil untuk "{search}".</p>
         ) : (
           <div className="drug-category-group">
-            <div className="drug-category-label">Hasil ({ranked.length})</div>
+            <div className="drug-category-label">Hasil ({fmt(ranked.length)})</div>
             <div className="drug-grid">{ranked.map(renderCard)}</div>
           </div>
         )

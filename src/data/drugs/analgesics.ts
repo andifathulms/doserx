@@ -18,9 +18,9 @@ export const ANALGESICS: DrugPreset[] = [
     availableForms: [
       { strength: 500, form: 'tablet', packSize: 'strip 10' },
       { strength: 250, form: 'tablet', label: 'Anak' },
-      { strength: 24, form: 'syrup', label: '120mg/5mL', packSize: '60 mL' },
-      { strength: 20, form: 'drop', label: '100mg/mL', packSize: '15 mL' },
-      { strength: 250, form: 'rectal', label: 'Supp 250mg' },
+      { strength: 24, form: 'syrup', label: '120 mg/5 mL', packSize: '60 mL' },
+      { strength: 20, form: 'drop', label: '100 mg/mL', packSize: '15 mL' },
+      { strength: 250, form: 'rectal', label: 'Supp 250 mg' },
     ],
     note: '10–15 mg/kg/dosis tiap 4–6 jam (≈40–60 mg/kg/hari). Maks 4 g/hari.',
     source: 'IDAI',
@@ -45,7 +45,7 @@ export const ANALGESICS: DrugPreset[] = [
     availableForms: [
       { strength: 400, form: 'tablet' },
       { strength: 200, form: 'tablet' },
-      { strength: 20, form: 'syrup', label: '100mg/5mL', packSize: '60 mL' },
+      { strength: 20, form: 'syrup', label: '100 mg/5 mL', packSize: '60 mL' },
     ],
     note: '5–10 mg/kg/dosis 3–4×/hari (≈20–30 mg/kg/hari) bersama makanan. Hindari bila dehidrasi.',
     source: 'IDAI',
@@ -118,7 +118,7 @@ export const ANTICONVULSANTS: DrugPreset[] = [
     availableForms: [
       { strength: 500, form: 'tablet', label: 'Depakote' },
       { strength: 250, form: 'tablet' },
-      { strength: 50, form: 'syrup', label: '250mg/5mL' },
+      { strength: 50, form: 'syrup', label: '250 mg/5 mL' },
     ],
     note: '10–30 mg/kg/hari dibagi 2×, titrasi naik. Pantau fungsi hati.',
     source: 'IDAI',
@@ -164,7 +164,7 @@ export const ANTICONVULSANTS: DrugPreset[] = [
     concentration: 20,
     availableForms: [
       { strength: 200, form: 'tablet' },
-      { strength: 20, form: 'syrup', label: '100mg/5mL' },
+      { strength: 20, form: 'syrup', label: '100 mg/5 mL' },
     ],
     note: '10–20 mg/kg/hari dibagi 2–3×, mulai rendah & titrasi. Epilepsi parsial.',
     source: 'BNFc',
@@ -188,7 +188,7 @@ export const ANTICONVULSANTS: DrugPreset[] = [
     availableForms: [
       { strength: 500, form: 'tablet' },
       { strength: 250, form: 'tablet' },
-      { strength: 100, form: 'syrup', label: '500mg/5mL' },
+      { strength: 100, form: 'syrup', label: '500 mg/5 mL' },
     ],
     note: 'Mulai 20 mg/kg/hari dibagi 2×, titrasi hingga 60 mg/kg/hari. Sedikit interaksi.',
     source: 'BNFc',

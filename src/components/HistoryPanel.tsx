@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CaretUpIcon, CaretDownIcon, CaretSortIcon } from '@radix-ui/react-icons'
 import { HistoryEntry, deleteEntry, clearHistory, updateEntryNote } from '../lib/storage'
+import { fmt } from '../lib/format'
 
 interface HistoryPanelProps {
   entries: HistoryEntry[]
@@ -14,9 +15,9 @@ function formatTime(ts: number): string {
   const hours = Math.floor(diff / 3600000)
   const days = Math.floor(diff / 86400000)
   if (mins < 1) return 'baru saja'
-  if (mins < 60) return `${mins} mnt lalu`
-  if (hours < 24) return `${hours} jam lalu`
-  if (days < 7) return `${days} hari lalu`
+  if (mins < 60) return `${fmt(mins)} mnt lalu`
+  if (hours < 24) return `${fmt(hours)} jam lalu`
+  if (days < 7) return `${fmt(days)} hari lalu`
   return new Date(ts).toLocaleDateString('id-ID')
 }
 
@@ -208,7 +209,7 @@ export function HistoryPanel({ entries, onUpdated }: HistoryPanelProps) {
   return (
     <div className="panel">
       <div className="history-header">
-        <span className="history-count">{entries.length} tersimpan</span>
+        <span className="history-count">{fmt(entries.length)} tersimpan</span>
         {confirmingClearAll ? (
           <span className="history-clear-confirm" role="group" aria-label="Konfirmasi hapus semua riwayat" onKeyDown={handleClearAllKeyDown}>
             <span className="history-clear-confirm__text">Yakin?</span>
@@ -229,7 +230,7 @@ export function HistoryPanel({ entries, onUpdated }: HistoryPanelProps) {
       <div className="history-table-scroll">
         <table className="history-table">
           <caption className="sr-only">
-            Riwayat {entries.length} perhitungan dosis tersimpan di perangkat ini
+            Riwayat {fmt(entries.length)} perhitungan dosis tersimpan di perangkat ini
           </caption>
           <thead>
             <tr>
@@ -256,22 +257,22 @@ export function HistoryPanel({ entries, onUpdated }: HistoryPanelProps) {
                 <td data-label="Waktu" className="history-table__time">
                   {formatTime(entry.timestamp)}
                 </td>
-                <td data-label="BB (kg)" className="history-table__num">{entry.weight}</td>
+                <td data-label="BB (kg)" className="history-table__num">{fmt(entry.weight)}</td>
                 {/* The stored dosePerKg is per DAY (panels convert via
                     modeToDay before saving), and the per-kali/per-hari toggle
                     makes exactly this the thing to get wrong. History is read
                     later without the form's context, so the period is
                     stated, same as the old prose row did. */}
                 <td data-label="Dosis/kg" className="history-table__num">
-                  {entry.dosePerKg} mg/kg/hari
+                  {fmt(entry.dosePerKg)} mg/kg/hari
                 </td>
-                <td data-label="Freq" className="history-table__num">{entry.freq}×/hari</td>
+                <td data-label="Freq" className="history-table__num">{fmt(entry.freq)}×/hari</td>
                 <td data-label="Harian (mg)" className="history-table__num">
-                  {entry.dailyDose}
+                  {fmt(entry.dailyDose)}
                   {entry.cappedByMaxDay && <span className="badge badge--warn">cap</span>}
                 </td>
                 <td data-label="Per dosis (mg)" className="history-table__num">
-                  {entry.perDose}
+                  {fmt(entry.perDose)}
                   {entry.cappedByMaxSingle && <span className="badge badge--warn">cap</span>}
                 </td>
                 <td data-label="Volume (mL)" className="history-table__num">

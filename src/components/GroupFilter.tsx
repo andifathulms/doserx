@@ -70,7 +70,6 @@ export function GroupFilter({ drugs, value, onChange }: GroupFilterProps) {
             className={`cat-chip${value.group === g ? ' cat-chip--active' : ''}`}
             onClick={() => onChange(value.group === g ? NO_GROUP : { group: g, sub: null })}
           >
-            <span className="cat-chip__dot" aria-hidden="true" />
             {g}
           </button>
         ))}

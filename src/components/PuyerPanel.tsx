@@ -12,6 +12,7 @@ import { DoseMode, loadDoseMode, saveDoseMode } from '../lib/storage'
 import { scrollBehavior } from '../lib/motion'
 import { errorCopy } from '../lib/errorCopy'
 import { isInvalidPositiveNumber } from '../lib/validateNumber'
+import { fmt, toInput, parseNum } from '../lib/format'
 
 interface PuyerEntry {
   drug: DrugPreset
@@ -38,8 +39,8 @@ function modeToDay(value: number, freq: number, mode: DoseMode): number {
 function makeEntry(drug: DrugPreset, mode: DoseMode): PuyerEntry {
   return {
     drug,
-    dosePerKg: String(dayToMode(drug.dosePerKg, drug.freq, mode)),
-    freq: String(drug.freq),
+    dosePerKg: toInput(dayToMode(drug.dosePerKg, drug.freq, mode)),
+    freq: toInput(drug.freq),
     result: null,
     suggestions: [],
     error: null,
@@ -48,7 +49,7 @@ function makeEntry(drug: DrugPreset, mode: DoseMode): PuyerEntry {
 
 function freqLabel(freq: number): string {
   const map: Record<number, string> = { 1: '1×1', 2: '2×1', 3: '3×1', 4: '4×1', 6: '6×1' }
-  return map[freq] ?? `${freq}×/hari`
+  return map[freq] ?? `${fmt(freq)}×/hari`
 }
 
 function round2(v: number): number {
@@ -61,13 +62,13 @@ function formatQty(n: number, unit: string): string {
     1: '1', 1.5: '1½', 2: '2', 2.5: '2½', 3: '3', 4: '4',
   }
   // whole numbers
-  if (Number.isInteger(n)) return `${n} ${unit}`
+  if (Number.isInteger(n)) return `${fmt(n)} ${unit}`
   // common fractions
   const floor = Math.floor(n)
   const frac = round2(n - floor)
   const fracStr = FRAC[frac]
-  if (fracStr) return floor > 0 ? `${floor}${fracStr} ${unit}` : `${fracStr} ${unit}`
-  return `${n} ${unit}`
+  if (fracStr) return floor > 0 ? `${fmt(floor)}${fracStr} ${unit}` : `${fracStr} ${unit}`
+  return `${fmt(n)} ${unit}`
 }
 
 /** Delivered-dose note for a solid form — the fraction a tablet/capsule can
@@ -80,7 +81,7 @@ function deltaNote(perDose: number, forms: DrugPreset['availableForms']): Map<st
   for (const line of describeForms(forms, perDose)) {
     if (line.deliveredMg == null || line.deltaMg == null || Math.abs(line.deltaMg) < 0.01) continue
     const sign = line.deltaMg > 0 ? '+' : ''
-    notes.set(line.key, `≈${line.deliveredMg} mg/dosis, target ${perDose} mg (selisih ${sign}${line.deltaMg} mg)`)
+    notes.set(line.key, `≈${fmt(line.deliveredMg)} mg/dosis, target ${fmt(perDose)} mg (selisih ${sign}${fmt(line.deltaMg)} mg)`)
   }
   return notes
 }
@@ -93,28 +94,28 @@ function buildRecipeText(
 ): string {
   const lines: string[] = [
     `RESEP PUYER${patientLabel ? ` — ${patientLabel}` : ''}`,
-    `${weight} kg, ${numDays} hari`,
+    `${weight} kg, ${fmt(numDays)} hari`,
     '─'.repeat(36),
   ]
   for (const entry of orderedEntries) {
     if (!entry.result) continue
-    const freq = parseFloat(entry.freq)
+    const freq = parseNum(entry.freq)
     const totalBungkus = freq * numDays
     const notes = deltaNote(entry.result.perDose, entry.drug.availableForms)
     lines.push(entry.drug.name)
-    lines.push(`  ${entry.result.perDose} mg/dosis · Signa: ${freq}× sehari, 1 bungkus`)
+    lines.push(`  ${fmt(entry.result.perDose)} mg/dosis · Signa: ${fmt(freq)}× sehari, 1 bungkus`)
     const solidS = entry.suggestions.filter((s) => s.form === 'tablet' || s.form === 'capsule')
     for (const s of solidS) {
       const totalUnits = round2((entry.result.perDose * totalBungkus) / s.strength)
       const unit = s.form === 'capsule' ? 'kap' : 'tab'
-      lines.push(`  → ${s.display} × ${totalBungkus} bungkus = ${formatQty(totalUnits, unit)}`)
-      const note = notes.get(`${s.form}-${s.strength}-${s.label ?? ''}`)
+      lines.push(`  → ${s.display} × ${fmt(totalBungkus)} bungkus = ${formatQty(totalUnits, unit)}`)
+      const note = notes.get(`${s.form}-${fmt(s.strength)}-${s.label ?? ''}`)
       if (note) lines.push(`     (${note})`)
     }
     const liquidS = entry.suggestions.filter((s) => s.form === 'syrup' || s.form === 'drop')
     for (const s of liquidS) {
       const totalMl = round2((entry.result.perDose * totalBungkus) / s.strength)
-      lines.push(`  → ${s.display} × ${totalBungkus} bungkus = ${totalMl} mL`)
+      lines.push(`  → ${s.display} × ${fmt(totalBungkus)} bungkus = ${fmt(totalMl)} mL`)
     }
   }
   lines.push('─'.repeat(36))
@@ -147,7 +148,7 @@ function buildRecipePrintHtml(
 
   const drugsHtml = orderedEntries.map((entry) => {
     if (!entry.result) return ''
-    const freq = parseFloat(entry.freq)
+    const freq = parseNum(entry.freq)
     const totalBungkus = freq * numDays
     const notes = deltaNote(entry.result.perDose, entry.drug.availableForms)
     const solidS = entry.suggestions.filter((s) => s.form === 'tablet' || s.form === 'capsule')
@@ -156,22 +157,22 @@ function buildRecipePrintHtml(
       ...solidS.map((s) => {
         const total = round2((entry.result!.perDose * totalBungkus) / s.strength)
         const unit = s.form === 'capsule' ? 'kap' : 'tab'
-        const note = notes.get(`${s.form}-${s.strength}-${s.label ?? ''}`)
+        const note = notes.get(`${s.form}-${fmt(s.strength)}-${s.label ?? ''}`)
         return (
-          `<div class="form-line">→ ${esc(s.display)} × ${totalBungkus} bungkus = <strong>${formatQty(total, unit)}</strong></div>` +
+          `<div class="form-line">→ ${esc(s.display)} × ${fmt(totalBungkus)} bungkus = <strong>${formatQty(total, unit)}</strong></div>` +
           (note ? `<div class="form-note">(${esc(note)})</div>` : '')
         )
       }),
       ...liquidS.map((s) => {
         const total = round2((entry.result!.perDose * totalBungkus) / s.strength)
-        return `<div class="form-line">→ ${esc(s.display)} × ${totalBungkus} bungkus = <strong>${total} mL</strong></div>`
+        return `<div class="form-line">→ ${esc(s.display)} × ${fmt(totalBungkus)} bungkus = <strong>${fmt(total)} mL</strong></div>`
       }),
     ].join('')
     return `
       <div class="drug">
         <div class="drug-name">${esc(entry.drug.name)}</div>
-        <div class="dose-line">${entry.result.perDose} mg/dosis</div>
-        <div class="signa">Signa: ${freq}&times; sehari, 1 bungkus &middot; ${totalBungkus} bungkus untuk ${numDays} hari</div>
+        <div class="dose-line">${fmt(entry.result.perDose)} mg/dosis</div>
+        <div class="signa">Signa: ${fmt(freq)}&times; sehari, 1 bungkus &middot; ${fmt(totalBungkus)} bungkus untuk ${fmt(numDays)} hari</div>
         ${formsHtml}
       </div>`
   }).join('')
@@ -179,15 +180,15 @@ function buildRecipePrintHtml(
   return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
 <title>Resep Puyer — DoseRx</title>
 <style>
-  /* Literal values matching index.css's ward/mono token block — kept in
+  /* Literal values matching index.css's v3 ink tokens (--ink, --ink-muted, --ink-faint, --line-strong) — kept in
      sync by hand, since this document has no link to that stylesheet. The
      print sheet stays on system fonts: it opens in a popup that cannot see
      the app's self-hosted files, and a printer never needs them. */
   :root {
-    --ward-900: #0f1e2a;
-    --ward-600: #3b4a47;
-    --ward-500: #56655f;
-    --ward-400: #7f8f8b;
+    --ward-900: #141a22;
+    --ward-600: #4f5866;
+    --ward-500: #646c79;
+    --ward-400: #8a8f98;
     --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', monospace;
   }
@@ -235,7 +236,7 @@ function buildRecipePrintHtml(
 </style>
 </head><body>
 <h1>Resep Puyer</h1>
-<div class="meta">${weight} kg &middot; ${numDays} hari &middot; ${date}</div>
+<div class="meta">${weight} kg &middot; ${fmt(numDays)} hari &middot; ${date}</div>
 ${patientLabel ? `<div class="patient">Pasien: ${esc(patientLabel)}</div>` : ''}
 ${drugsHtml}
 <div class="disclaimer">
@@ -257,7 +258,7 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
   // "Hitung Puyer", so a weight change afterwards invalidates it rather than
   // leaving a recipe on screen computed for a different weight.
   const { weightKg } = usePatient()
-  const weight = weightKg != null ? String(weightKg) : ''
+  const weight = weightKg != null ? toInput(weightKg) : ''
   const [days, setDays] = useState('3')
   const [patientLabel, setPatientLabel] = useState('')
   const [doseMode, setDoseMode] = useState<DoseMode>(() => loadDoseMode())
@@ -300,12 +301,12 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
     setEntries((prev) => {
       const next: Record<string, PuyerEntry> = {}
       for (const [id, e] of Object.entries(prev)) {
-        const f = parseFloat(e.freq)
-        const val = parseFloat(e.dosePerKg)
+        const f = parseNum(e.freq)
+        const val = parseNum(e.dosePerKg)
         const dosePerKg =
           isFinite(val) && isFinite(f) && f > 0
-            ? String(dayToMode(modeToDay(val, f, doseMode), f, mode))
-            : String(dayToMode(e.drug.dosePerKg, e.drug.freq, mode))
+            ? toInput(dayToMode(modeToDay(val, f, doseMode), f, mode))
+            : toInput(dayToMode(e.drug.dosePerKg, e.drug.freq, mode))
         next[id] = { ...e, dosePerKg, result: null, suggestions: [], error: null }
       }
       return next
@@ -338,7 +339,7 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
   function resetDose(id: string) {
     const drug = entries[id]?.drug
     if (!drug) return
-    updateEntry(id, { dosePerKg: String(dayToMode(drug.dosePerKg, drug.freq, doseMode)) })
+    updateEntry(id, { dosePerKg: toInput(dayToMode(drug.dosePerKg, drug.freq, doseMode)) })
   }
 
   function handleCalculate() {
@@ -354,10 +355,10 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
     for (const id of selectedIds) {
       const entry = entries[id]
       if (!entry) continue
-      const fq = parseFloat(entry.freq)
+      const fq = parseNum(entry.freq)
       const out = calculate({
         weight: w,
-        dosePerKg: modeToDay(parseFloat(entry.dosePerKg), fq, doseMode),
+        dosePerKg: modeToDay(parseNum(entry.dosePerKg), fq, doseMode),
         freq: fq,
         maxDay: entry.drug.maxDay,
         maxSingle: entry.drug.maxSingle,
@@ -426,7 +427,7 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
 
           {selectedIds.length > 0 && (
             <button className="btn btn--primary puyer-proceed-btn" onClick={handleProceed}>
-              Lanjut dengan {selectedIds.length} obat →
+              Lanjut dengan {fmt(selectedIds.length)} obat →
             </button>
           )}
 
@@ -533,7 +534,7 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
           <div className="puyer-drug-list">
             {orderedEntries.map((entry) => {
               const defaultDose = dayToMode(entry.drug.dosePerKg, entry.drug.freq, doseMode)!
-              const isOverridden = entry.dosePerKg !== String(defaultDose)
+              const isOverridden = entry.dosePerKg !== toInput(defaultDose)
               const rMin = dayToMode(entry.drug.dosePerKgMin, entry.drug.freq, doseMode)
               const rMax = dayToMode(entry.drug.dosePerKgMax, entry.drug.freq, doseMode)
               const open = expandedIds.has(entry.drug.id)
@@ -568,17 +569,16 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
                             <button
                               className="reset-btn"
                               onClick={() => resetDose(entry.drug.id)}
-                              aria-label={`Reset dosis ${entry.drug.name} ke ${defaultDose} ${doseUnit}`}
+                              aria-label={`Reset dosis ${entry.drug.name} ke ${fmt(defaultDose)} ${doseUnit}`}
                             >
-                              <span aria-hidden="true">↺ {defaultDose}</span>
+                              <span aria-hidden="true">↺ {fmt(defaultDose)}</span>
                             </button>
                           )}
                         </div>
                         <input
                           className={`input input--sm${isOverridden ? ' input--overridden' : ''}${isInvalidPositiveNumber(entry.dosePerKg) ? ' input--invalid' : ''}`}
-                          type="number"
-                          min="0"
-                          step="0.01"
+                          type="text"
+                          inputMode="decimal"
                           value={entry.dosePerKg}
                           aria-invalid={isInvalidPositiveNumber(entry.dosePerKg)}
                           onChange={(e) => updateEntry(entry.drug.id, { dosePerKg: e.target.value })}
@@ -588,9 +588,8 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
                         <label className="label">×/hari</label>
                         <input
                           className={`input input--sm${isInvalidPositiveNumber(entry.freq) ? ' input--invalid' : ''}`}
-                          type="number"
-                          min="1"
-                          step="1"
+                          type="text"
+                          inputMode="decimal"
                           value={entry.freq}
                           aria-invalid={isInvalidPositiveNumber(entry.freq)}
                           onChange={(e) => updateEntry(entry.drug.id, { freq: e.target.value })}
@@ -598,7 +597,7 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
                       </div>
                       {rMin != null && rMax != null && (
                         <span className="puyer-dose-range">
-                          [{rMin}–{rMax}]
+                          [{fmt(rMin)}–{fmt(rMax)}]
                         </span>
                       )}
                     </div>
@@ -624,8 +623,8 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
           <p className="sr-only" role="status">
             {anyCalculated
               ? failedEntries.length > 0
-                ? `Resep puyer siap untuk ${orderedEntries.length - failedEntries.length} dari ${orderedEntries.length} obat, ${weight} kilogram, ${numDays} hari.`
-                : `Resep puyer siap: ${orderedEntries.length} obat, ${weight} kilogram, ${numDays} hari.`
+                ? `Resep puyer siap untuk ${fmt(orderedEntries.length - failedEntries.length)} dari ${fmt(orderedEntries.length)} obat, ${weight} kilogram, ${fmt(numDays)} hari.`
+                : `Resep puyer siap: ${fmt(orderedEntries.length)} obat, ${weight} kilogram, ${fmt(numDays)} hari.`
               : ''}
           </p>
 
@@ -636,7 +635,7 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
           {calculated && failedEntries.length > 0 && (
             <p className="error" role="alert" style={{ marginTop: 4 }}>
               {anyCalculated
-                ? `${failedEntries.length} dari ${orderedEntries.length} obat tidak bisa dihitung — perbaiki dosis/frekuensi yang ditandai di atas.`
+                ? `${fmt(failedEntries.length)} dari ${fmt(orderedEntries.length)} obat tidak bisa dihitung — perbaiki dosis/frekuensi yang ditandai di atas.`
                 : 'Belum ada resep — perbaiki dosis/frekuensi yang ditandai di atas.'}
             </p>
           )}
@@ -648,7 +647,7 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
                 <span className="puyer-recipe__title">Resep Puyer</span>
                 <div className="puyer-recipe__meta">
                   <span className="puyer-recipe__weight">{weight} kg</span>
-                  <span className="puyer-recipe__days">{numDays} hari</span>
+                  <span className="puyer-recipe__days">{fmt(numDays)} hari</span>
                 </div>
               </div>
 
@@ -661,7 +660,7 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
               <ul className="puyer-recipe__list">
                 {orderedEntries.map((entry) => {
                   if (!entry.result) return null
-                  const freq = parseFloat(entry.freq)
+                  const freq = parseNum(entry.freq)
                   const totalBungkus = freq * numDays
                   const solidS = entry.suggestions.filter(
                     (s) => s.form === 'tablet' || s.form === 'capsule',
@@ -680,7 +679,7 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
                         )}
                       </div>
                       <div className="puyer-recipe__dose-line">
-                        <span className="puyer-recipe__perdose">{entry.result.perDose} mg/dosis</span>
+                        <span className="puyer-recipe__perdose">{fmt(entry.result.perDose)} mg/dosis</span>
                         <span className="puyer-recipe__freq">{freqLabel(freq)}</span>
                         {(entry.result.cappedByMaxDay || entry.result.cappedByMaxSingle) && (
                           <span className="badge badge--warn">cap</span>
@@ -691,20 +690,20 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
 
                       <DosePositionBandCompact
                         drugName={entry.drug.name}
-                        dosePerKgPerDay={modeToDay(parseFloat(entry.dosePerKg), freq, doseMode)}
+                        dosePerKgPerDay={modeToDay(parseNum(entry.dosePerKg), freq, doseMode)}
                         rangeMin={entry.drug.dosePerKgMin}
                         rangeMax={entry.drug.dosePerKgMax}
                         maxDailyCap={entry.drug.maxDay}
                         capFromWeightKg={entry.result.capFromWeightKg}
-                        weightKg={parseFloat(weight)}
+                        weightKg={parseNum(weight)}
                       />
 
                       {/* Where the bungkus count comes from — it drives every
                           total below and appeared as a bare number. */}
                       <div className="puyer-recipe__working">
-                        {freq}× sehari × {numDays} hari = <strong>{totalBungkus} bungkus</strong>
-                        {' · '}total bahan = {entry.result.perDose} mg × {totalBungkus}
-                        {' = '}<strong>{round2(entry.result.perDose * totalBungkus)} mg</strong>
+                        {fmt(freq)}× sehari × {fmt(numDays)} hari = <strong>{fmt(totalBungkus)} bungkus</strong>
+                        {' · '}total bahan = {fmt(entry.result.perDose)} mg × {fmt(totalBungkus)}
+                        {' = '}<strong>{fmt(round2(entry.result.perDose * totalBungkus))} mg</strong>
                       </div>
 
                       {solidS.length > 0 && (
@@ -718,7 +717,7 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
                               <div key={i} className="puyer-form-row">
                                 <span className="suggestion-chip suggestion-chip--solid">{s.display}</span>
                                 <span className="puyer-form-total">
-                                  × {totalBungkus} bungkus = <strong>{formatQty(totalUnits, unit)}</strong>
+                                  × {fmt(totalBungkus)} bungkus = <strong>{formatQty(totalUnits, unit)}</strong>
                                 </span>
                               </div>
                             )
@@ -734,7 +733,7 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
                               <div key={i} className="puyer-form-row">
                                 <span className="suggestion-chip suggestion-chip--liquid">{s.display}</span>
                                 <span className="puyer-form-total">
-                                  × {totalBungkus} bungkus = <strong>{totalMl} mL</strong>
+                                  × {fmt(totalBungkus)} bungkus = <strong>{fmt(totalMl)} mL</strong>
                                 </span>
                               </div>
                             )
@@ -759,13 +758,13 @@ export function PuyerPanel({ onHistoryUpdated: _onHistoryUpdated }: PuyerPanelPr
                 {orderedEntries
                   .filter((e) => e.result)
                   .map((entry) => {
-                    const freq = parseFloat(entry.freq)
+                    const freq = parseNum(entry.freq)
                     const totalBungkus = freq * numDays
                     return (
                       <div key={entry.drug.id} className="puyer-bungkus-row">
                         <span className="puyer-bungkus-drug">{entry.drug.name}</span>
                         <span className="puyer-bungkus-count">
-                          {freqLabel(freq)} × {numDays} hari = <strong>{totalBungkus} bungkus</strong>
+                          {freqLabel(freq)} × {fmt(numDays)} hari = <strong>{fmt(totalBungkus)} bungkus</strong>
                         </span>
                       </div>
                     )

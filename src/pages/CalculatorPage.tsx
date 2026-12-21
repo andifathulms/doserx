@@ -46,11 +46,31 @@ export function CalculatorPage({
 
   return (
     <>
-      {(mode === 'custom' || mode === 'infus') && (
+      {mode === 'custom' && (
         <nav className="breadcrumb" aria-label="Remah roti">
           <Link to="/obat">Obat</Link>
           <span aria-hidden="true"> › </span>
           <span className="breadcrumb__current">{m.label}</span>
+        </nav>
+      )}
+      {/* Fluids and drips are both rate calculations ending in mL/jam, so they
+          share the Cairan tab; this switch moves between the two pages. */}
+      {(mode === 'cairan' || mode === 'infus') && (
+        <nav className="subnav" aria-label="Cairan">
+          <Link
+            to="/hitung/cairan"
+            className={`subnav__link${mode === 'cairan' ? ' subnav__link--active' : ''}`}
+            aria-current={mode === 'cairan' ? 'page' : undefined}
+          >
+            Cairan & elektrolit
+          </Link>
+          <Link
+            to="/hitung/infus"
+            className={`subnav__link${mode === 'infus' ? ' subnav__link--active' : ''}`}
+            aria-current={mode === 'infus' ? 'page' : undefined}
+          >
+            Obat drip
+          </Link>
         </nav>
       )}
       <div className="page-head">

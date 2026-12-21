@@ -3,6 +3,7 @@ import { PackRow } from '../data/packs'
 import { calculate, calculateFixed, roundMg } from './calculate'
 import { calculateInfusion } from './calculateInfusion'
 import { dosingSummary } from './quickDose'
+import { fmt } from './format'
 
 /**
  * One row of a Darurat pack, computed for a weight. Pure: the page only
@@ -45,7 +46,7 @@ export function packLine(
       key: row.id,
       name: row.name,
       route: '',
-      rule: `${row.perKg} ${row.unit}/kg${row.max != null ? ` (maks ${row.max} ${row.unit})` : ''}`,
+      rule: `${fmt(row.perKg)} ${row.unit}/kg${row.max != null ? ` (maks ${fmt(row.max)} ${row.unit})` : ''}`,
       highAlert: false,
       draft,
       note: `${row.note} Acuan: ${row.source}.`,
@@ -57,7 +58,7 @@ export function packLine(
     const value = row.max != null ? Math.min(raw, row.max) : raw
     return {
       ...base,
-      primary: { value: String(roundMg(value)), unit: row.unit },
+      primary: { value: fmt(roundMg(value)), unit: row.unit },
       capped: row.max != null && raw > row.max,
     }
   }
@@ -112,8 +113,8 @@ export function packLine(
     if (!out.valid) return base
     return {
       ...base,
-      primary: { value: String(out.ratePerHr), unit: 'mL/jam' },
-      secondary: { value: `${i.doseDefault}`, unit: i.doseUnit },
+      primary: { value: fmt(out.ratePerHr), unit: 'mL/jam' },
+      secondary: { value: `${fmt(i.doseDefault)}`, unit: i.doseUnit },
     }
   }
 
@@ -144,15 +145,15 @@ export function packLine(
     return {
       ...base,
       rule: base.rule.replace('mg/kg', 'mL/kg').replace(/ mg\)/, ' mL)'),
-      primary: { value: String(out.perDose), unit: 'mL' },
+      primary: { value: fmt(out.perDose), unit: 'mL' },
       capped,
     }
   }
   const mass = p.showMcg
-    ? { value: String(roundMg(out.perDose * 1000)), unit: 'mcg' }
-    : { value: String(out.perDose), unit: 'mg' }
+    ? { value: fmt(roundMg(out.perDose * 1000)), unit: 'mcg' }
+    : { value: fmt(out.perDose), unit: 'mg' }
   return out.volume != null
-    ? { ...base, primary: { value: String(out.volume), unit: 'mL' }, secondary: mass, capped }
+    ? { ...base, primary: { value: fmt(out.volume), unit: 'mL' }, secondary: mass, capped }
     : { ...base, primary: mass, capped }
 }
 
@@ -160,8 +161,8 @@ export function packLine(
 function ruleText(r: Regimen): string {
   if (r.kind === 'infusion') return dosingSummary(r)
   const p = r.preset
-  if (p.fixedDoseMg != null) return `${p.fixedDoseMg} mg (dosis tetap)`
+  if (p.fixedDoseMg != null) return `${fmt(p.fixedDoseMg)} mg (dosis tetap)`
   const perDose = roundMg(p.dosePerKg / p.freq)
-  const unit = p.showMcg ? `${roundMg(perDose * 1000)} mcg/kg` : `${perDose} mg/kg`
-  return `${unit}${p.maxSingle != null ? ` (maks ${p.maxSingle} mg)` : ''}`
+  const unit = p.showMcg ? `${fmt(roundMg(perDose * 1000))} mcg/kg` : `${fmt(perDose)} mg/kg`
+  return `${unit}${p.maxSingle != null ? ` (maks ${fmt(p.maxSingle)} mg)` : ''}`
 }

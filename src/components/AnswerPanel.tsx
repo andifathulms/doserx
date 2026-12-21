@@ -3,7 +3,8 @@ import { DerivationChain } from './DerivationChain'
 import { DerivationStepLike } from '../lib/derivationLine'
 
 /**
- * The answer panel — the one dark, high-contrast object on a light screen.
+ * The answer panel (DoseReadout in the v3 system) — the one dark,
+ * high-contrast object on screen, dark in both themes.
  *
  * Every calculator mode ends here, so the number a doctor acts on always sits
  * in the same place, in the same face, at the same size, with its working
@@ -54,9 +55,22 @@ export function AnswerPanel({
   label,
 }: AnswerPanelProps) {
   return (
-    <section className="answer" aria-label={label}>
+    <section className={`answer${capped ? ' answer--capped' : ''}`} aria-label={label}>
+      {/* A capped dose never looks identical to an uncapped one: an amber
+          ring, and the state in words with its own icon shape. Nothing is
+          shown for an uncapped dose — "in range" is the band's claim to
+          make, not the panel's. */}
+      {capped && (
+        <p className="answer__status">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M12 4 2.5 20h19z" />
+            <path d="M12 10v4M12 17h.01" />
+          </svg>
+          Dibatasi ke dosis maksimum
+        </p>
+      )}
       <div className="answer__row">
-        <Readout readout={primary} main capped={capped} />
+        <Readout readout={primary} main />
         {secondary && <Readout readout={secondary} />}
       </div>
 
@@ -77,22 +91,11 @@ export function AnswerPanel({
   )
 }
 
-function Readout({
-  readout,
-  main = false,
-  capped = false,
-}: {
-  readout: AnswerReadout
-  main?: boolean
-  capped?: boolean
-}) {
+function Readout({ readout, main = false }: { readout: AnswerReadout; main?: boolean }) {
   const { label, value, unit, sub, pending } = readout
   return (
     <div className={`answer__readout${main ? ' answer__readout--main' : ''}`}>
-      <span className="answer__label">
-        {label}
-        {capped && <span className="answer__cap">maks</span>}
-      </span>
+      <span className="answer__label">{label}</span>
       {pending ? (
         <>
           <span className="answer__num answer__num--pending">—</span>

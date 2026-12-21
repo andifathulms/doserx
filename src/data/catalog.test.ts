@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { parseNum } from '../lib/format'
 import { DRUG_PRESETS } from './drugs'
 import { DRAFT_PRESETS } from './drugs/drafts'
 import { INFUSION_PRESETS } from './infusionDrugs'
@@ -112,7 +113,7 @@ describe('draft entries (review catalog)', () => {
           const q = quickDose(r, w)
           expect(q, `${r.id} @ ${w}`).not.toBeNull()
           expect(q!.value, `${r.id} @ ${w}`).not.toMatch(/NaN|Infinity/)
-          expect(Number(q!.value), `${r.id} @ ${w}`).toBeGreaterThan(0)
+          expect(parseNum(q!.value), `${r.id} @ ${w}`).toBeGreaterThan(0)
         }
       }
     }

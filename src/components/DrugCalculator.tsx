@@ -10,6 +10,7 @@ import { announceResult, useSettled } from '../lib/announce'
 import { usePatient } from '../lib/patient'
 import { isInvalidPositiveNumber } from '../lib/validateNumber'
 import { groupOf } from '../data/categories'
+import { fmt, toInput, parseNum } from '../lib/format'
 
 /**
  * One dose regimen's calculator: the answer, then the values it was computed
@@ -47,7 +48,7 @@ function modeToDay(value: number, freq: number, mode: DoseMode): number {
  *  one its preparation produces (e.g. 1 g reconstituted in 10 mL). */
 function defaultConcentration(drug: DrugPreset): string {
   const c = drug.concentration ?? drug.prep?.concentration
-  return c != null ? String(c) : ''
+  return c != null ? toInput(c) : ''
 }
 
 interface DrugCalculatorProps {
@@ -66,7 +67,7 @@ export function DrugCalculator({
   // prerendered HTML and the first client render agree. See App for why.
   const [doseMode, setDoseMode] = useState<DoseMode>('perDose')
   const [dose, setDose] = useState(() => initialDose(drug, 'perDose'))
-  const [freq, setFreq] = useState(() => String(drug.freq))
+  const [freq, setFreq] = useState(() => toInput(drug.freq))
   const [concentration, setConcentration] = useState(() => defaultConcentration(drug))
   const { weightKg } = usePatient()
 
@@ -88,21 +89,21 @@ export function DrugCalculator({
   // navigating between two /obat/:id pages without unmounting).
   useEffect(() => {
     setDose(initialDose(drug, doseMode))
-    setFreq(String(drug.freq))
+    setFreq(toInput(drug.freq))
     setConcentration(defaultConcentration(drug))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drug.id])
 
   function handleToggleMode(mode: DoseMode) {
     if (fixed || mode === doseMode) return
-    const freqNum = parseFloat(freq)
-    const doseNum = parseFloat(dose)
+    const freqNum = parseNum(freq)
+    const doseNum = parseNum(dose)
     // Convert the current value so the actual regimen stays identical.
     if (isFinite(doseNum) && isFinite(freqNum) && freqNum > 0) {
       const perDay = modeToDay(doseNum, freqNum, doseMode)
-      setDose(String(dayToMode(perDay, freqNum, mode)))
+      setDose(toInput(dayToMode(perDay, freqNum, mode)))
     } else {
-      setDose(String(dayToMode(drug.dosePerKg, drug.freq, mode)))
+      setDose(toInput(dayToMode(drug.dosePerKg, drug.freq, mode)))
     }
     setDoseMode(mode)
     saveDoseMode(mode)
@@ -110,9 +111,9 @@ export function DrugCalculator({
 
   // Live: every input change recomputes. The engine is pure and instant, so
   // a "Hitung" button only added a step between the weight and the answer.
-  const freqNum = parseFloat(freq)
-  const doseNum = parseFloat(dose)
-  const concNum = concentration ? parseFloat(concentration) : undefined
+  const freqNum = parseNum(freq)
+  const doseNum = parseNum(dose)
+  const concNum = concentration ? parseNum(concentration) : undefined
   const computed = useMemo(() => {
     if (weightKg == null) return null
     if (fixed) {
@@ -147,9 +148,9 @@ export function DrugCalculator({
   const error = computed && 'error' in computed ? computed.error : null
   const announcement = useSettled(result ? announceResult(drug.name, result, freqNum) : '')
 
-  const doseOverridden = dose !== String(defaultDose)
+  const doseOverridden = dose !== toInput(defaultDose)
   const changed =
-    doseOverridden || freq !== String(drug.freq) || concentration !== defaultConcentration(drug)
+    doseOverridden || freq !== toInput(drug.freq) || concentration !== defaultConcentration(drug)
 
   return (
     <>
@@ -252,26 +253,24 @@ export function DrugCalculator({
                 <label className="label" htmlFor={`${idPrefix}-dose`}>
                   Dosis ({doseUnit})
                   {rangeMin != null && rangeMax != null && (
-                    <span className="label--range"> [{rangeMin}–{rangeMax}]</span>
+                    <span className="label--range"> [{fmt(rangeMin)}–{fmt(rangeMax)}]</span>
                   )}
                 </label>
                 {doseOverridden && (
                   <button
                     className="reset-btn"
-                    onClick={() => setDose(String(defaultDose))}
-                    aria-label={`Reset dosis ke ${defaultDose} ${doseUnit}`}
+                    onClick={() => setDose(toInput(defaultDose))}
+                    aria-label={`Reset dosis ke ${fmt(defaultDose)} ${doseUnit}`}
                   >
-                    <span aria-hidden="true">↺ {defaultDose}</span>
+                    <span aria-hidden="true">↺ {fmt(defaultDose)}</span>
                   </button>
                 )}
               </div>
               <input
                 id={`${idPrefix}-dose`}
                 className={`input${doseOverridden ? ' input--overridden' : ''}${isInvalidPositiveNumber(dose) ? ' input--invalid' : ''}`}
-                type="number"
+                type="text"
                 inputMode="decimal"
-                min="0"
-                step="0.01"
                 value={dose}
                 aria-invalid={isInvalidPositiveNumber(dose)}
                 onChange={(e) => setDose(e.target.value)}
@@ -289,11 +288,11 @@ export function DrugCalculator({
                     <button
                       key={label}
                       type="button"
-                      className={`dose-picker__btn${dose === String(value) ? ' dose-picker__btn--active' : ''}`}
-                      aria-pressed={dose === String(value)}
-                      onClick={() => setDose(String(value))}
+                      className={`dose-picker__btn${dose === toInput(value) ? ' dose-picker__btn--active' : ''}`}
+                      aria-pressed={dose === toInput(value)}
+                      onClick={() => setDose(toInput(value))}
                     >
-                      {label} <span className="dose-picker__num">{value}</span>
+                      {label} <span className="dose-picker__num">{fmt(value)}</span>
                     </button>
                   ))}
                 </div>
@@ -304,10 +303,8 @@ export function DrugCalculator({
               <input
                 id={`${idPrefix}-freq`}
                 className={`input${isInvalidPositiveNumber(freq) ? ' input--invalid' : ''}`}
-                type="number"
+                type="text"
                 inputMode="decimal"
-                min="1"
-                step="1"
                 value={freq}
                 aria-invalid={isInvalidPositiveNumber(freq)}
                 onChange={(e) => setFreq(e.target.value)}
@@ -320,10 +317,8 @@ export function DrugCalculator({
               <input
                 id={`${idPrefix}-conc`}
                 className={`input${isInvalidPositiveNumber(concentration) ? ' input--invalid' : ''}`}
-                type="number"
+                type="text"
                 inputMode="decimal"
-                min="0"
-                step="0.1"
                 placeholder="misal 24 — sirup 120mg/5mL = 24 mg/mL"
                 value={concentration}
                 aria-invalid={isInvalidPositiveNumber(concentration)}
@@ -343,7 +338,7 @@ export function DrugCalculator({
       <div className="drug-note">
         {rangeMin != null && rangeMax != null && (
           <span className="drug-note__range">
-            Rentang: {rangeMin}–{rangeMax} {doseUnit} ·{' '}
+            Rentang: {fmt(rangeMin)}–{fmt(rangeMax)} {doseUnit} ·{' '}
           </span>
         )}
         {drug.note}
@@ -352,10 +347,10 @@ export function DrugCalculator({
             {drug.minAgeMonths != null && (
               <span>
                 Min usia:{' '}
-                {drug.minAgeMonths < 12 ? `${drug.minAgeMonths} bln` : `${drug.minAgeMonths / 12} th`} ·{' '}
+                {drug.minAgeMonths < 12 ? `${fmt(drug.minAgeMonths)} bln` : `${fmt(drug.minAgeMonths / 12)} th`} ·{' '}
               </span>
             )}
-            {drug.minWeightKg != null && <span>Min BB: {drug.minWeightKg} kg · </span>}
+            {drug.minWeightKg != null && <span>Min BB: {fmt(drug.minWeightKg)} kg · </span>}
             {drug.source && <span>Sumber: {drug.source}</span>}
           </p>
         )}
@@ -367,21 +362,21 @@ export function DrugCalculator({
 }
 
 function initialDose(drug: DrugPreset, mode: DoseMode): string {
-  if (drug.fixedDoseMg != null) return String(drug.fixedDoseMg)
-  return String(dayToMode(drug.dosePerKg, drug.freq, mode))
+  if (drug.fixedDoseMg != null) return toInput(drug.fixedDoseMg)
+  return toInput(dayToMode(drug.dosePerKg, drug.freq, mode))
 }
 
 // ── Detail Obat — collapsible monograph (calm alternative to a flat dump) ──────
 export function DrugMonograph({ drug, open = false }: { drug: DrugPreset; open?: boolean }) {
   const doseRange =
     drug.fixedDoseMg != null
-      ? `${drug.fixedDoseMg} mg/kali × ${drug.freq}/hari (dosis tetap)`
+      ? `${fmt(drug.fixedDoseMg)} mg/kali × ${fmt(drug.freq)}/hari (dosis tetap)`
       : drug.dosePerKgMin != null && drug.dosePerKgMax != null
-        ? `${drug.dosePerKgMin}–${drug.dosePerKgMax} mg/kg/hari`
-        : `${drug.dosePerKg} mg/kg/hari`
+        ? `${fmt(drug.dosePerKgMin)}–${fmt(drug.dosePerKgMax)} mg/kg/hari`
+        : `${fmt(drug.dosePerKg)} mg/kg/hari`
   const maxParts: string[] = []
-  if (drug.maxSingle != null) maxParts.push(`${drug.maxSingle} mg/kali`)
-  if (drug.maxDay != null) maxParts.push(`${drug.maxDay} mg/hari`)
+  if (drug.maxSingle != null) maxParts.push(`${fmt(drug.maxSingle)} mg/kali`)
+  if (drug.maxDay != null) maxParts.push(`${fmt(drug.maxDay)} mg/hari`)
 
   const rows: Array<[string, string | undefined]> = [
     ['Golongan', groupOf(drug) === 'Anti-infeksi' || drug.category === 'Gawat Darurat' ? `${groupOf(drug)} · ${drug.category}` : groupOf(drug)],
@@ -404,7 +399,7 @@ export function DrugMonograph({ drug, open = false }: { drug: DrugPreset; open?:
             <span className="monograph__val">
               {drug.availableForms
                 .map((f) => {
-                  const name = f.label ?? `${f.strength} mg`
+                  const name = f.label ?? `${fmt(f.strength)} mg`
                   return f.packSize ? `${name} (${f.packSize})` : name
                 })
                 .join(' · ')}

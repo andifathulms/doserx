@@ -5,6 +5,7 @@ import { REVIEW_CATALOG, Regimen, regimenTitle } from '../data/catalog'
 import { dosingSummary } from '../lib/quickDose'
 import { Link } from '../lib/router'
 import { setReviewMode, useReviewMode } from '../lib/review'
+import { fmt } from '../lib/format'
 
 /**
  * /tinjau — where a clinician signs off draft catalog entries.
@@ -67,8 +68,8 @@ export function ReviewPage() {
       <div className="page-head">
         <h1 className="page-title" tabIndex={-1}>Tinjau draf obat</h1>
         <p className="page-lede">
-          {rows.length} regimen menunggu verifikasi klinisi — {newDrugs} obat baru (dengan semua
-          rutenya) dan {newRoutes} rute atau indikasi baru pada obat yang sudah ada. Draf tidak
+          {fmt(rows.length)} regimen menunggu verifikasi klinisi — {fmt(newDrugs)} obat baru (dengan semua
+          rutenya) dan {fmt(newRoutes)} rute atau indikasi baru pada obat yang sudah ada. Draf tidak
           tampil untuk pengguna lain.
         </p>
       </div>
@@ -101,8 +102,7 @@ export function ReviewPage() {
       {byGroup.map(([group, list]) => (
         <section key={group} className="drug-section">
           <h2 className="drug-section__title" data-group={group}>
-            <span className="drug-section__dot" aria-hidden="true" />
-            {group} <span className="drug-section__count">{list.length}</span>
+            {group} <span className="drug-section__count">{fmt(list.length)}</span>
           </h2>
           <ul className="review-list">
             {list.map((row) => (

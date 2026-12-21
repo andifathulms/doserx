@@ -1,3 +1,4 @@
+import { fmt } from './format'
 /**
  * Weight-based dextrose dose (g/kg) for hypoglycaemia correction, converted
  * to a volume of whichever concentration is on hand.
@@ -44,13 +45,13 @@ export function calculateDextrose(input: DextroseInput): DextroseResult | Dextro
   const steps: DextroseStep[] = []
 
   const doseGram = round2(dosePerKg * weight)
-  steps.push({ expression: `${dosePerKg} g/kg × ${weight} kg`, result: `${doseGram} g` })
+  steps.push({ expression: `${fmt(dosePerKg)} g/kg × ${fmt(weight)} kg`, result: `${fmt(doseGram)} g` })
 
   // percent means grams per 100 mL, so volume = dose / (percent/100).
   const volumeMl = round1((doseGram / percent) * 100)
   steps.push({
-    expression: `${doseGram} g ÷ ${percent} g per 100 mL (${concentration})`,
-    result: `${volumeMl} mL`,
+    expression: `${fmt(doseGram)} g ÷ ${fmt(percent)} g per 100 mL (${concentration})`,
+    result: `${fmt(volumeMl)} mL`,
   })
 
   return { valid: true, doseGram, volumeMl, steps }

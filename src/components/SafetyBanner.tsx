@@ -1,4 +1,4 @@
-import { ExclamationTriangleIcon } from '@radix-ui/react-icons'
+import { InfoCircledIcon } from '@radix-ui/react-icons'
 
 /**
  * The PRD's hard requirement, rendered inline on every screen where a dose is
@@ -9,7 +9,7 @@ import { ExclamationTriangleIcon } from '@radix-ui/react-icons'
 export function SafetyBanner({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`safety-banner${compact ? ' safety-banner--compact' : ''}`} role="note">
-      <ExclamationTriangleIcon className="safety-banner__icon" aria-hidden="true" />
+      <InfoCircledIcon className="safety-banner__icon" aria-hidden="true" />
       {compact ? (
         // Both halves of the requirement, in one line's worth of words — for
         // the list, where the full paragraph pushed every drug below the fold.

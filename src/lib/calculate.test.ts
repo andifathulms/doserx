@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { fmt } from './format'
 import { calculate, calculateFixed } from './calculate'
 
 describe('calculate', () => {
@@ -93,7 +94,7 @@ describe('calculate — steps', () => {
     expect(withConc.steps[withConc.steps.length - 1]).toEqual({
       kind: 'volume',
       expression: '75 mg/kali ÷ 250 mg/mL',
-      result: '0.3 mL',
+      result: '0,3 mL',
     })
 
     const without = calculate({ weight: 20, dosePerKg: 15, freq: 4 })
@@ -124,7 +125,7 @@ describe('calculate — steps', () => {
     const perDoseStep = result.steps.find((s) => s.kind === 'perDose')
     expect(perDoseStep?.result).toBe(`${result.perDose} mg/kali`)
     const volumeStep = result.steps.find((s) => s.kind === 'volume')
-    expect(volumeStep?.result).toBe(`${result.volume} mL`)
+    expect(volumeStep?.result).toBe(`${fmt(result.volume)} mL`)
   })
 })
 
@@ -224,7 +225,7 @@ describe('small doses — the mg shown agrees with the mL shown', () => {
     const out = calculate({ weight: 14, dosePerKg: 0.002, freq: 1, concentration: 0.05 })
     expect(out.valid && out.perDose).toBe(0.028)
     expect(out.valid && out.volume).toBe(0.56)
-    expect(out.valid && out.steps[0].expression).toContain('0.002 mg/kg/hari')
+    expect(out.valid && out.steps[0].expression).toContain('0,002 mg/kg/hari')
   })
 
   it('keeps one decimal for large doses and two between 1 and 100 mg', () => {

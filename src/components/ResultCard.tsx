@@ -6,9 +6,10 @@ import { DrugForm } from '../data/drugs'
 import { describeForms, FormDoseLine } from '../lib/suggest'
 import { AnswerPanel, AnswerReadout } from './AnswerPanel'
 import { DosePositionBand } from './DosePositionBand'
+import { fmt } from '../lib/format'
 
 function freqText(freq: number, freqMax?: number): string {
-  return freqMax && freqMax !== freq ? `${freq}–${freqMax}×/hari` : `${freq}×/hari`
+  return freqMax && freqMax !== freq ? `${fmt(freq)}–${fmt(freqMax)}×/hari` : `${fmt(freq)}×/hari`
 }
 
 function buildResultText(
@@ -20,11 +21,11 @@ function buildResultText(
   formLines: FormDoseLine[],
   source: string | undefined,
 ): string {
-  const lines: string[] = [`${drugName} — ${weight} kg`]
+  const lines: string[] = [`${drugName} — ${fmt(weight)} kg`]
   if (result.cappedByMaxDay) lines.push('⚠ Dosis harian dikurangi ke maksimum')
   if (result.cappedByMaxSingle) lines.push('⚠ Dosis per kali dikurangi ke maksimum')
-  lines.push(`Dosis/kali : ${result.perDose} mg · ${freqText(freq, freqMax)}`)
-  lines.push(`Dosis/hari : ${result.dailyDose} mg`)
+  lines.push(`Dosis/kali : ${fmt(result.perDose)} mg · ${freqText(freq, freqMax)}`)
+  lines.push(`Dosis/hari : ${fmt(result.dailyDose)} mg`)
   for (const l of formLines) {
     lines.push(`  ${l.name}: ${l.range ?? l.value} ${l.unit}/kali`)
   }
@@ -114,24 +115,24 @@ export function ResultCard({
     result.volume != null
       ? {
           label: 'Volume / kali',
-          value: result.volume,
+          value: fmt(result.volume),
           unit: 'mL',
-          sub: concentration != null ? `${concentration} mg/mL` : undefined,
+          sub: concentration != null ? `${fmt(concentration)} mg/mL` : undefined,
         }
       : needsConcentration
         ? { label: 'Volume / kali', value: null, unit: 'mL', pending: 'isi konsentrasi stok' }
         : undefined
 
   const facts: string[] = []
-  if (showMcg) facts.push(`= ${Math.round(result.perDose * 1000 * 10) / 10} mcg/kali`)
-  if (hasRange) facts.push(`Rentang ${resultMin!.perDose}–${resultMax!.perDose} mg/kali`)
+  if (showMcg) facts.push(`= ${fmt(Math.round(result.perDose * 1000 * 10) / 10)} mcg/kali`)
+  if (hasRange) facts.push(`Rentang ${fmt(resultMin!.perDose)}–${fmt(resultMax!.perDose)} mg/kali`)
   facts.push(
     hasRange
-      ? `${resultMin!.dailyDose}–${resultMax!.dailyDose} mg/hari`
-      : `${result.dailyDose} mg/hari`,
+      ? `${fmt(resultMin!.dailyDose)}–${fmt(resultMax!.dailyDose)} mg/hari`
+      : `${fmt(result.dailyDose)} mg/hari`,
   )
   if (hasRange && resultMin!.volume != null && resultMax!.volume != null) {
-    facts.push(`${resultMin!.volume}–${resultMax!.volume} mL`)
+    facts.push(`${fmt(resultMin!.volume)}–${fmt(resultMax!.volume)} mL`)
   }
 
   function handleCopy() {
@@ -169,7 +170,7 @@ export function ResultCard({
         <h2 className={`result-card__drug${hideName ? ' result-card__drug--quiet' : ''}`}>
           {hideName ? 'Hasil' : drugName}
         </h2>
-        <span className="result-card__weight">{weight} kg</span>
+        <span className="result-card__weight">{fmt(weight)} kg</span>
       </div>
 
       {/* Provenance where the claim is made, not three taps away in the
@@ -190,15 +191,15 @@ export function ResultCard({
           {result.cappedByMaxDay && (
             <p>
               Dosis harian dibatasi ke maksimum:{' '}
-              <span className="cap-was">{result.uncappedDailyDose} mg/hari</span>{' '}
-              → <strong>{result.dailyDose} mg/hari</strong>.
+              <span className="cap-was">{fmt(result.uncappedDailyDose)} mg/hari</span>{' '}
+              → <strong>{fmt(result.dailyDose)} mg/hari</strong>.
             </p>
           )}
           {result.cappedByMaxSingle && (
             <p>
               Dosis per kali dibatasi ke maksimum:{' '}
-              <span className="cap-was">{result.uncappedPerDose} mg/kali</span>{' '}
-              → <strong>{result.perDose} mg/kali</strong>.
+              <span className="cap-was">{fmt(result.uncappedPerDose)} mg/kali</span>{' '}
+              → <strong>{fmt(result.perDose)} mg/kali</strong>.
             </p>
           )}
           {/* Whose ceiling, and why a weight-linear rule has one at all. The
@@ -211,8 +212,8 @@ export function ResultCard({
           </p>
           {result.capFromWeightKg != null && (
             <p className="result-card__crossover">
-              Pada {dosePerKg} mg/kg/hari, batas ini berlaku sejak{' '}
-              <strong>{result.capFromWeightKg} kg</strong> — di atas berat itu dosis tidak
+              Pada {fmt(dosePerKg)} mg/kg/hari, batas ini berlaku sejak{' '}
+              <strong>{fmt(result.capFromWeightKg)} kg</strong> — di atas berat itu dosis tidak
               lagi mengikuti berat badan.
             </p>
           )}
@@ -223,7 +224,7 @@ export function ResultCard({
       {!result.cappedByMaxDay && !result.cappedByMaxSingle && result.capFromWeightKg != null && (
         <p className="result-card__headroom">
           Masih mengikuti berat badan. Dosis maksimum mulai berlaku di{' '}
-          <strong>{result.capFromWeightKg} kg</strong> pada {dosePerKg} mg/kg/hari.
+          <strong>{fmt(result.capFromWeightKg)} kg</strong> pada {fmt(dosePerKg)} mg/kg/hari.
         </p>
       )}
 
@@ -236,7 +237,7 @@ export function ResultCard({
         label={`Hasil ${drugName}`}
         primary={{
           label: 'Dosis / kali',
-          value: result.perDose,
+          value: fmt(result.perDose),
           unit: 'mg',
           sub: freqText(freq, freqMax),
         }}
@@ -275,7 +276,7 @@ export function ResultCard({
           vanished without explanation as soon as the dose was overridden. */}
       {hasRange && dosePerKgMin != null && dosePerKgMax != null && (
         <p className="dose-range-label">
-          Rentang berasal dari dosis <strong>{dosePerKgMin}–{dosePerKgMax} mg/kg/hari</strong>
+          Rentang berasal dari dosis <strong>{fmt(dosePerKgMin)}–{fmt(dosePerKgMax)} mg/kg/hari</strong>
           {source ? ` menurut ${source}` : ''} — bukan batas aman, melainkan rentang
           yang dipublikasikan. Ubah angka dosis dan hasil kembali jadi satu nilai.
         </p>
@@ -302,11 +303,11 @@ export function ResultCard({
                       Math.abs(l.deltaMg) >= 0.01 ? ' form-dose__delivered--off' : ''
                     }`}
                   >
-                    = {l.deliveredMg} mg
+                    = {fmt(l.deliveredMg)} mg
                     {Math.abs(l.deltaMg) >= 0.01 && (
                       <>
                         {' '}({l.deltaMg > 0 ? '+' : '−'}
-                        {Math.abs(l.deltaMg)} mg dari {result.perDose})
+                        {fmt(Math.abs(l.deltaMg))} mg dari {fmt(result.perDose)})
                       </>
                     )}
                   </span>
@@ -338,7 +339,7 @@ export function ResultCard({
               </>
             ) : (
               <>
-                Dihitung dari <strong>{dosePerKg} mg/kg/hari</strong> — dosis total sehari,
+                Dihitung dari <strong>{fmt(dosePerKg)} mg/kg/hari</strong> — dosis total sehari,
                 lalu dibagi frekuensi.
               </>
             )}
