@@ -1,140 +1,138 @@
-/* ── Fonts — self-hosted, precached ───────────────────────────────────────────
-   Plus Jakarta Sans (designed in Jakarta by Tokotype) for everything a person
-   reads or operates; JetBrains Mono for every number a clinician reads under
-   pressure — its 0/O, 1/l/I and 5/S are unmistakable at a glance, which is
-   the whole reason a dose calculator wants a mono face at all.
-
-   Both are bundled as latin-only variable woff2 (imported in main.tsx) and
-   precached by the service worker, so the app still renders fully offline
-   after its first load. On a cold first load with no network the system
-   stacks below stand in until the files arrive (font-display: swap) — a
-   deliberate change from the old system-fonts-only rule, see DESIGN.md. ──── */
+/* ── DoseRx v3 — "a calibrated instrument" ────────────────────────────────────
+   The design system lives in DESIGN.md (and the v3 design-system artifact).
+   Three rules shape everything below:
+     1. The number is the interface. One answer per screen, on the dark
+        readout slab, in the mono face.
+     2. Colour is a signal, never decoration. Gentian means "you can act
+        here"; ok / caution / danger / info each mean one clinical state.
+        No category colours.
+     3. Never colour alone. Every state also carries a word and an icon.
+   Ratios are checked by scripts/contrast-check.mjs (npm run contrast). ───── */
 
 /* ── Reset ────────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 button { font: inherit; cursor: pointer; }
 input  { font: inherit; }
 
-/* ── Design tokens — "Ward Day" ───────────────────────────────────────────────
-   A clinical instrument rather than a reference book: cool, faintly green
-   greys for structure, one teal for everything you can operate, and one dark
-   "answer" panel that is the only dark object on a light screen. Ratios in
-   the comments are computed by scripts/contrast-check.mjs. ────────────────── */
+/* ── Tokens — "Ward" (light, default) ─────────────────────────────────────── */
 :root {
-  /* Palette — ward neutrals (canvas, text, structure). Cool, green-leaning,
-     never a flat mid-grey, never pure #000/#fff for text. */
-  --ward-50:  #f2f5f4;   /* canvas */
-  --ward-100: #e9eeec;   /* secondary surface, tracks */
-  --ward-200: #dbe3e0;   /* decorative hairlines only */
-  --ward-400: #7f8f8b;   /* UI-component boundary tier — meets 3:1 */
-  --ward-500: #56655f;   /* tertiary text */
-  --ward-600: #3b4a47;   /* secondary text */
-  --ward-700: #1f3140;   /* ink hover */
-  --ward-900: #0f1e2a;   /* ink — text, primary buttons, the answer panel */
-  --ward-faint: #9aa8a4; /* decorative/placeholder only, never load-bearing */
+  /* Ground */
+  --bg:             #f6f6f3;   /* barely-warm paper: cuts glare under ward lights */
+  --surface:        #ffffff;
+  --surface-sunken: #edede8;
+  --line:           #dcddd7;   /* decorative hairlines only */
+  --line-strong:    #8a8f98;   /* control borders — 3:1 on surface */
 
-  /* Palette — signal pairs. Four hues, one semantic job each: teal (operate:
-     links, focus, selection), amber (caution: caps, warnings), red (errors,
-     Darurat), green (inside a published range — the band only). */
-  --teal-bg:     #dcf1ed;
-  --teal-text:   #0a7066;
-  --amber-bg:    #fff1d9;
-  --amber-text:  #8a5500;
-  --red-bg:      #fde9e6;
-  --red-text:    #a92c22;
-  --green-bg:    #e3f3e8;
-  --green-text:  #256a3b;
+  /* Text */
+  --ink:       #141a22;        /* 17.5:1 on surface — every dose number */
+  --ink-muted: #4f5866;        /* 7.2:1 */
+  --ink-faint: #646c79;        /* 5.3:1 — never a number someone acts on */
 
-  /* Clay — the one documented second accent: "solid preparation" (tablet,
-     powder) apart from a liquid dose on the same screen. A real clinical
-     distinction, not decoration. */
-  --clay-bg:   #f6ebdf;
-  --clay-text: #83562d;
+  /* Brand / action — gentian violet. Outside the four clinical signal hues,
+     so the brand can never be read as a status. */
+  --gentian:      #4b36c4;     /* 8:1 on surface */
+  --on-gentian:   #ffffff;
+  --gentian-soft: #ece9fb;
+  --gentian-ink:  #3a2a9e;     /* text on gentian-soft, 8.8:1 */
+  --gentian-line: #c6bdf2;
 
-  /* Readout mint — used ONLY for dose digits inside the answer panel. */
-  --mint:      #7fe8d2;
+  /* The answer — dark in BOTH themes, so the answer always looks the same */
+  --readout:         #141a22;
+  --readout-ink:     #ffffff;
+  --readout-muted:   #aeb6c2;
+  --readout-line:    rgba(255,255,255,.14);
+  --readout-chip:    rgba(255,255,255,.08);
+  --readout-accent:  #b9aeff;
+  --readout-ok:      #6fd39c;
+  --readout-caution: #f5b84f;
+  --readout-danger:  #ff9a90;
 
-  /* Semantic — light */
+  /* Clinical signals — one meaning each, always with a word and an icon */
+  --ok:           #17703f;   --ok-soft:      #e4f3ea;   /* within published range / verified */
+  --caution:      #8a5300;   --caution-soft: #fff1d2;   /* capped, estimated, draft */
+  --danger:       #b3261e;   --danger-soft:  #fce7e5;   /* blocking only — rare by design */
+  --info:         #1e5bb5;   --info-soft:    #e6eefa;   /* neutral note, source */
+
+  /* Semantic aliases — what component rules use */
   color-scheme: light;
-  --c-bg:           var(--ward-50);
-  --c-surface:      #ffffff;
-  --c-surface-2:    var(--ward-100);
-  --c-border:       var(--ward-200);   /* decorative hairlines only */
-  --c-border-mid:   var(--ward-400);   /* real UI-component boundaries — meets 3:1 */
+  --c-bg:           var(--bg);
+  --c-surface:      var(--surface);
+  --c-surface-2:    var(--surface-sunken);
+  --c-border:       var(--line);
+  --c-border-mid:   var(--line-strong);
 
-  --c-text:         var(--ward-900);
-  --c-text-2:       var(--ward-600);
-  --c-text-3:       var(--ward-500);
-  --c-text-faint:   var(--ward-faint);
+  --c-text:         var(--ink);
+  --c-text-2:       var(--ink-muted);
+  --c-text-3:       var(--ink-faint);
+  --c-text-faint:   #9aa1ab;   /* placeholder/decorative only, never load-bearing */
 
-  --c-ink:          var(--ward-900);   /* primary button fill */
-  --c-ink-hover:    var(--ward-700);
+  --c-ink:          var(--ink);
+  --c-ink-hover:    #2a3441;
   --c-on-ink:       #ffffff;
 
-  --c-primary:      var(--teal-text);
-  --c-primary-dark: #075a52;
-  --c-primary-dim:  #053f3a;
-  --c-primary-bg:   var(--teal-bg);
-  --c-primary-bdr:  #a3d9cf;
-  /* Text/icon colour on a small solid --c-primary FILL (count badges, step
-     numbers). White on light-mode teal; flips to ink in dark mode, where
-     --c-primary becomes a light mint. */
-  --c-on-primary:   #ffffff;
+  --c-primary:      var(--gentian);
+  --c-primary-dark: var(--gentian-ink);
+  --c-primary-dim:  #2c1f7c;
+  --c-primary-bg:   var(--gentian-soft);
+  --c-primary-bdr:  var(--gentian-line);
+  --c-on-primary:   var(--on-gentian);
 
-  --c-accent:       var(--clay-text);
-  --c-accent-bg:    var(--clay-bg);
-  --c-accent-bdr:   #e6d4bf;
+  /* Solid preparation (tablet, powder) apart from a liquid on the same
+     screen — a real clinical distinction, kept as the one second accent. */
+  --c-accent:       #7a4f27;
+  --c-accent-bg:    #f5ece2;
+  --c-accent-bdr:   #e3d2bd;
 
-  --c-warn:         var(--amber-text);
-  --c-warn-bg:      var(--amber-bg);
-  --c-warn-bdr:     #f0dcae;
-  --c-warn-text:    var(--c-text-2);
-  --c-warn-strong:  var(--amber-text);
+  --c-warn:         var(--caution);
+  --c-warn-bg:      var(--caution-soft);
+  --c-warn-bdr:     #ecd39e;
+  --c-warn-text:    var(--ink-muted);
+  --c-warn-strong:  var(--caution);
 
-  --c-error:        var(--red-text);
-  --c-error-bg:     var(--red-bg);
+  --c-error:        var(--danger);
+  --c-error-bg:     var(--danger-soft);
+  --c-success:      var(--ok);
+  --c-success-bg:   var(--ok-soft);
+  --c-info:         var(--info);
+  --c-info-bg:      var(--info-soft);
 
-  --c-success:      var(--green-text);
-  --c-success-bg:   var(--green-bg);
+  --c-answer-bg:    var(--readout);
+  --c-answer-text:  var(--readout-ink);
+  --c-answer-sub:   var(--readout-muted);
+  --c-answer-num:   var(--readout-ink);
+  --c-answer-line:  var(--readout-line);
+  --c-answer-chip:  var(--readout-chip);
 
-  /* The answer panel. Identical intent in both themes: the one dark,
-     high-contrast object on screen, with the dose in mint. */
-  --c-answer-bg:    var(--ward-900);
-  --c-answer-text:  #e8f0ee;
-  --c-answer-sub:   #a3c0ba;
-  --c-answer-num:   var(--mint);
-  --c-answer-line:  rgba(232,240,238,.14);
-  --c-answer-chip:  rgba(232,240,238,.09);
+  --c-focus:        var(--gentian);
 
-  --c-focus:        var(--c-primary);
+  /* Depth — borders before shadows. Only floating layers get --sh-md. */
+  --sh-xs: 0 1px 2px rgba(20,26,34,.05);
+  --sh-sm: 0 1px 2px rgba(20,26,34,.06);
+  --sh:    0 1px 2px rgba(20,26,34,.06), 0 4px 12px rgba(20,26,34,.06);
+  --sh-md: 0 1px 2px rgba(20,26,34,.06), 0 8px 24px rgba(20,26,34,.10);
+  /* Focus: a 2px gap in the ground colour, then 2px gentian. Never removed. */
+  --sh-ring: 0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-focus);
 
-  /* Shadows — soft, ink-tinted. */
-  --sh-xs: 0 1px 2px rgba(15,30,42,.05);
-  --sh-sm: 0 1px 3px rgba(15,30,42,.07), 0 1px 2px rgba(15,30,42,.04);
-  --sh:    0 4px 12px rgba(15,30,42,.07), 0 1px 3px rgba(15,30,42,.05);
-  --sh-md: 0 12px 32px -8px rgba(15,30,42,.18), 0 2px 6px rgba(15,30,42,.06);
-  --sh-ring: 0 0 0 3px var(--c-focus);
-
-  /* Radii — softer than the notebook era; pills for chips and segmented
-     controls. --r-xl is the answer panel, the roundest surface. */
-  --r-xs:  6px;
-  --r-sm:  10px;
-  --r:     12px;
-  --r-lg:  16px;
-  --r-xl:  20px;
-  --r-full: 9999px;
+  /* Radii */
+  --r-xs:  4px;     /* tags, meter track */
+  --r-sm:  8px;     /* inputs, buttons, segmented controls */
+  --r:     12px;    /* cards, list groups, the readout */
+  --r-lg:  12px;
+  --r-xl:  20px;    /* sheet corners, landing panels */
+  --r-full: 9999px; /* chips and the Anak/Dewasa toggle only */
 
   /* Layout */
-  --max-w: 880px;
-  --pad:   20px;
+  --max-w:      880px;    /* reading pages */
+  --max-w-wide: 1200px;   /* the desktop workspace and the landing */
+  --pad:        16px;
+  --measure:    68ch;
 
-  /* Interactive targets. --target-min is the WCAG floor for inline
-     controls; --target is what a primary control a tired hand aims at
-     one-handed gets (the patient-bar steppers, route chips, nav). */
-  --target-min: 24px;
-  --target:     44px;
+  /* Touch targets. Ward use means gloves and one free hand. */
+  --target-min: 24px;     /* inline links only (WCAG floor) */
+  --target:     48px;     /* every control */
+  --target-lg:  56px;     /* the primary action in the thumb zone */
 
-  /* ── Spacing scale — 4px base. Use these, not raw px. ─────────────────── */
+  /* Spacing — 4px base */
   --sp-1:  4px;
   --sp-2:  8px;
   --sp-3:  12px;
@@ -144,37 +142,38 @@ input  { font: inherit; }
   --sp-8:  32px;
   --sp-10: 40px;
   --sp-12: 48px;
+  --sp-16: 64px;
 
-  /* ── Type ──────────────────────────────────────────────────────────────
-     Anything a person READS (prose, values, controls, drug names) is
-     --fs-base or larger; sub-16px steps are for non-prose only (eyebrows,
-     unit suffixes, badges, chips).
-
-     Two families, two jobs:
-       --font-sans  everything a person reads or operates. Titles and drug
-                    names use it at 800 with tight tracking (--font-display
-                    is the same face, named for that role).
-       --font-mono  every number a clinician reads mid-task — doses, mL,
-                    weights, timestamps — always with tabular-nums. ─────── */
-  --font-sans:    'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  /* Type — three families, three jobs.
+       --font-sans   every word a person reads or operates
+       --font-mono   every number a clinician acts on (tabular, aligned)
+       --font-serif  landing and About headlines only
+     Body is 17px (read at arm's length, often standing); nothing is
+     smaller than 13px. */
+  --font-sans:    'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-display: var(--font-sans);
-  --font-mono:    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', monospace;
+  --font-mono:    'Atkinson Hyperlegible Mono Variable', 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', 'Cascadia Code', monospace;
+  --font-serif:   'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
 
-  --fs-3xs:  0.6875rem;  /* 11px — count badges, unit suffixes */
-  --fs-2xs:  0.75rem;    /* 12px — uppercase eyebrow labels */
-  --fs-xs:   0.8125rem;  /* 13px — dense metadata, chips */
-  --fs-sm:   0.875rem;   /* 14px — secondary UI text */
-  --fs-base: 1rem;       /* 16px — body copy, inputs, buttons */
-  --fs-md:   1.125rem;   /* 18px — lead paragraphs, card titles */
-  --fs-lg:   1.25rem;    /* 20px — section headings */
-  --fs-xl:   1.5rem;     /* 24px — panel headings, drug names */
-  --fs-2xl:  1.75rem;    /* 28px — secondary readouts */
-  --fs-3xl:  2.375rem;   /* 38px — page titles */
-  --fs-hero: 3rem;       /* 48px — the dose, inside the answer panel */
+  --fs-3xs:  0.8125rem;  /* 13px — the floor: count badges, unit suffixes */
+  --fs-2xs:  0.8125rem;  /* 13px — eyebrows, tags */
+  --fs-xs:   0.875rem;   /* 14px — dense metadata, chips, labels */
+  --fs-sm:   0.9375rem;  /* 15px — secondary text, the derivation trail */
+  --fs-base: 1.0625rem;  /* 17px — body, inputs, buttons */
+  --fs-md:   1.125rem;   /* 18px — card titles */
+  --fs-lg:   1.25rem;    /* 20px — section headings, inline doses */
+  --fs-xl:   1.375rem;   /* 22px — drug name on its page */
+  --fs-2xl:  2.125rem;   /* 34px — the volume beside the dose */
+  --fs-3xl:  2.25rem;    /* 36px — landing section titles (serif) */
+  --fs-hero: 3.5rem;     /* 56px — THE dose, inside the readout */
 
-  --lh-tight: 1.15;
-  --lh-snug:  1.35;
+  --lh-tight: 1.1;
+  --lh-snug:  1.3;
   --lh-body:  1.55;
+
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --dur-1: 120ms;   /* press, toggle */
+  --dur-2: 200ms;   /* sheets, panels */
 
   font-family: var(--font-sans);
   font-size: 16px;
@@ -183,65 +182,54 @@ input  { font: inherit; }
   background: var(--c-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
 }
 
-/* ── Dark mode — "Ward Night" (manual, persisted, never OS-following) ─────────
+/* ── Tokens — "Night shift" (dark; manual, persisted, never OS-following) ────
    Set by the header toggle and applied before first paint by index.html's
-   inline script. A designed night palette, not an inversion: deep blue-green
-   canvas, mint as the operating colour, and the answer panel shifts to a
-   teal-black so it still reads as the one distinct object. ─────────────── */
+   inline script. Near-black blue, never #000, so text does not halate. The
+   readout stays a dark slab, one step lighter than the surface. ────────── */
 :root[data-theme="dark"] {
-  --c-bg:           #0a1216;
-  --c-surface:      #111c22;
-  --c-surface-2:    #18252c;
-  --c-border:       #243540;
-  --c-border-mid:   #5b707a;   /* ≥3:1 on bg and surface */
+  --bg:             #0d1015;
+  --surface:        #151a21;
+  --surface-sunken: #0a0c10;
+  --line:           #262d37;
+  --line-strong:    #5e6877;
 
-  --c-text:         #e8f0ee;
-  --c-text-2:       #b9c7c5;
-  --c-text-3:       #93a4a3;
-  --c-text-faint:   #62737a;
+  --ink:       #e9edf2;
+  --ink-muted: #a3adba;
+  --ink-faint: #8b95a3;
 
-  --c-ink:          #e8f0ee;
-  --c-ink-hover:    #ffffff;
-  --c-on-ink:       #0a1216;
+  --gentian:      #a497ff;
+  --on-gentian:   #140e38;
+  --gentian-soft: #221c48;
+  --gentian-ink:  #cbc3ff;
+  --gentian-line: #4a3f99;
 
-  --c-primary:      #4fd1bf;
-  --c-primary-dark: #7fe8d2;
-  --c-primary-dim:  #b6f3e6;
-  --c-primary-bg:   rgba(79,209,191,.13);
-  --c-primary-bdr:  rgba(79,209,191,.38);
-  --c-on-primary:   #0a1216;
+  --readout:       #1e2532;
+  --readout-ink:   #f5f7fa;
+  --readout-muted: #a9b3c0;
 
-  --c-accent:       #dcab7a;
-  --c-accent-bg:    rgba(220,171,122,.14);
-  --c-accent-bdr:   rgba(220,171,122,.34);
-
-  --c-warn:         #f0b45a;
-  --c-warn-bg:      rgba(240,180,90,.13);
-  --c-warn-bdr:     rgba(240,180,90,.36);
-  --c-warn-text:    var(--c-text-2);
-  --c-warn-strong:  #f0b45a;
-
-  --c-focus:        var(--c-primary);
-  --c-error:        #f4887c;
-  --c-error-bg:     rgba(244,136,124,.13);
-
-  --c-success:      #74d49e;
-  --c-success-bg:   rgba(116,212,158,.13);
-
-  --c-answer-bg:    #0f2b2c;
-  --c-answer-text:  #e8f0ee;
-  --c-answer-sub:   #95b9b2;
-  --c-answer-line:  rgba(127,232,210,.16);
-  --c-answer-chip:  rgba(127,232,210,.09);
+  --ok:      #5cc48b;   --ok-soft:      #11281c;
+  --caution: #f0b04a;   --caution-soft: #2c2110;
+  --danger:  #ff8a80;   --danger-soft:  #3a1614;
+  --info:    #83b2ff;   --info-soft:    #13233d;
 
   color-scheme: dark;
+  --c-text-faint:   #5e6877;
+  --c-ink-hover:    #ffffff;
+  --c-on-ink:       #0d1015;
+  --c-primary-dim:  #e2ddff;
+
+  --c-accent:       #dcab7a;
+  --c-accent-bg:    #2a2016;
+  --c-accent-bdr:   #5a4430;
+  --c-warn-bdr:     #5a4320;
 
   --sh-xs: 0 1px 2px rgba(0,0,0,.4);
-  --sh-sm: 0 1px 3px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.35);
-  --sh:    0 4px 12px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.35);
-  --sh-md: 0 12px 32px -8px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.4);
+  --sh-sm: 0 1px 2px rgba(0,0,0,.45);
+  --sh:    0 1px 2px rgba(0,0,0,.45), 0 4px 12px rgba(0,0,0,.35);
+  --sh-md: 0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.45);
 }
 
 /* ── Focus-visible — one rule, applied everywhere ─────────────────────────────
@@ -328,29 +316,20 @@ input  { font: inherit; }
   .result-card { transform: none; }
 }
 
-/* ── Brand accent bar (top of page) ──────────────────────────────────────── */
+/* ── Page ─────────────────────────────────────────────────────────────────── */
 body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-top: 3px;
   background: var(--c-bg);
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
 }
 
 #root {
   display: flex;
   flex-direction: column;
   flex: 1;
-}
-
-body::before {
-  content: '';
-  display: block;
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--c-ink) 0%, var(--c-primary) 100%);
-  z-index: 999;
 }
 
 /* ── App shell ────────────────────────────────────────────────────────────── */
@@ -1580,33 +1559,12 @@ body::before {
   box-shadow: var(--sh-xs);
 }
 
-/* ── Group accent map — single source of truth for any element with data-group
-   (drug rows, chips, dots, swatches). Nine hues spaced around the wheel so
-   they can be learned; teal is deliberately absent (it means "operate"), and
-   the bright signal red stays reserved for errors and Darurat. Values mirror
-   src/data/groupColors.ts (groupColors.test.ts keeps them in sync) and are
-   checked by npm run contrast against --c-bg and --c-surface. ──────────── */
-[data-group="Kardiovaskular"]       { --_grp: #a8304f; }  /* crimson */
-[data-group="Respirasi & Alergi"]   { --_grp: #246f9e; }  /* sky */
-[data-group="Neurologi"]            { --_grp: #6c43ad; }  /* violet */
-[data-group="Analgetik"]            { --_grp: #a3521b; }  /* orange */
-[data-group="Cairan & Elektrolit"]  { --_grp: #3a52bb; }  /* blue-indigo */
-[data-group="Gastrointestinal"]     { --_grp: #7a6200; }  /* mustard */
-[data-group="Anti-infeksi"]         { --_grp: #2b7431; }  /* green */
-[data-group="Anestesi & Intubasi"]  { --_grp: #8a3886; }  /* plum */
-[data-group="Lain-lain & Nutrisi"]  { --_grp: #566267; }  /* slate */
-
-/* Night pass — same hues, lifted until each clears 4.5:1 on the dark
-   canvas and surface. Higher specificity than the plain rule above. */
-:root[data-theme="dark"] [data-group="Kardiovaskular"]       { --_grp: #f08aa4; }
-:root[data-theme="dark"] [data-group="Respirasi & Alergi"]   { --_grp: #6db5e6; }
-:root[data-theme="dark"] [data-group="Neurologi"]            { --_grp: #b096ec; }
-:root[data-theme="dark"] [data-group="Analgetik"]            { --_grp: #ee9a64; }
-:root[data-theme="dark"] [data-group="Cairan & Elektrolit"]  { --_grp: #94a6f4; }
-:root[data-theme="dark"] [data-group="Gastrointestinal"]     { --_grp: #d8bb4e; }
-:root[data-theme="dark"] [data-group="Anti-infeksi"]         { --_grp: #74c87b; }
-:root[data-theme="dark"] [data-group="Anestesi & Intubasi"]  { --_grp: #dc8ed6; }
-:root[data-theme="dark"] [data-group="Lain-lain & Nutrisi"]  { --_grp: #a8b3b8; }
+/* ── Groups — no colour ───────────────────────────────────────────────────────
+   v3 drops the nine category hues: colour is reserved for clinical state, and
+   a learned colour-per-group was decoration the eye had to filter out before
+   it could find an amber "capped". Groups are told apart by their names.
+   --_grp stays as the one hook older group-tinted rules read. */
+[data-group] { --_grp: var(--c-text-3); }
 
 /* ── Catalog page ─────────────────────────────────────────────────────────────
    The catalog is made of links, not buttons: every drug is a destination with
@@ -2097,56 +2055,70 @@ body::before {
 }
 .input--invalid:focus { box-shadow: 0 0 0 3px var(--c-error-bg); }
 
-/* ── Buttons ──────────────────────────────────────────────────────────────── */
+/* ── Buttons ──────────────────────────────────────────────────────────────────
+   Primary is gentian — the one action colour — and there is at most one per
+   view: the thing the screen is for. Secondary is outlined, ghost is quiet.
+   Every button is at least --target (48px) tall. ─────────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--sp-2) var(--sp-4);
+  gap: var(--sp-2);
+  min-height: var(--target);
+  padding: 0 var(--sp-5);
   font-size: var(--fs-base);
   font-weight: 600;
+  line-height: 1.2;
   border-radius: var(--r-sm);
   border: 1.5px solid transparent;
   cursor: pointer;
-  transition: all .15s;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
   text-align: center;
-  letter-spacing: -.01em;
+  text-decoration: none;
 }
 
-/* Solid ink, not the accent colour — the CTA is a UI convention here, not a
-   place to spend teal, which means "you can operate this". --c-ink flips to
-   near-white in dark mode and --c-on-ink follows it, so the pair holds in
-   both themes. */
 .btn--primary {
-  background: var(--c-ink);
-  color: var(--c-on-ink);
-  border-color: var(--c-ink);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  border-color: var(--c-primary);
   width: 100%;
-  min-height: var(--target);
-  padding: var(--sp-3);
-  font-size: var(--fs-base);
+  min-height: var(--target-lg);
   font-weight: 700;
-  box-shadow: var(--sh-sm);
 }
-.btn--primary:hover { background: var(--c-ink-hover); border-color: var(--c-ink-hover); box-shadow: var(--sh); }
+.btn--primary:hover { background: var(--c-primary-dark); border-color: var(--c-primary-dark); color: var(--c-on-primary); }
+:root[data-theme="dark"] .btn--primary:hover { background: var(--c-primary-dim); border-color: var(--c-primary-dim); }
 
 .btn--secondary {
   background: var(--c-surface);
-  color: var(--c-primary);
-  border-color: var(--c-primary-bdr);
+  color: var(--c-text);
+  border-color: var(--c-border-mid);
 }
-.btn--secondary:hover { background: var(--c-primary-bg); border-color: var(--c-primary); }
+.btn--secondary:hover { background: var(--c-surface-2); }
 
 .btn--ghost {
   background: transparent;
-  color: var(--c-text-2);
-  border-color: var(--c-border);
+  color: var(--c-primary);
+  border-color: transparent;
 }
-.btn--ghost:hover { background: var(--c-surface); color: var(--c-text); border-color: var(--c-border-mid); }
+.btn--ghost:hover { background: var(--c-primary-bg); color: var(--c-primary-dark); }
 
-.btn--sm { font-size: var(--fs-sm); padding: var(--sp-1) var(--sp-3); }
+.btn--danger {
+  background: var(--c-surface);
+  color: var(--c-error);
+  border-color: var(--c-error);
+}
+.btn--danger:hover { background: var(--c-error-bg); }
 
-.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn--sm { font-size: var(--fs-sm); min-height: 40px; padding: 0 var(--sp-4); }
+
+/* Disabled stays legible — faded opacity hides the label the reason is about. */
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: var(--c-surface-2);
+  border-color: var(--c-border);
+  color: var(--c-text-3);
+  cursor: not-allowed;
+}
 
 /* ── Weight-from-age estimator ────────────────────────────────────────────── */
 .weight-input-block { grid-column: 1 / -1; }
@@ -2335,8 +2307,8 @@ body::before {
   padding: 1px 6px;
   font-size: var(--fs-3xs);
   letter-spacing: .06em;
-  color: var(--ward-900);
-  background: var(--c-warn-strong);
+  color: var(--readout);
+  background: var(--readout-caution);
   border-radius: var(--r-xs);
 }
 
@@ -4414,13 +4386,6 @@ h3.adjust__title { margin: var(--sp-5) 0 var(--sp-3); }
   font-size: var(--fs-sm);
   color: var(--c-text-2);
 }
-
-.btn--danger {
-  color: #ffffff;
-  background: var(--red-text);
-  border-color: var(--red-text);
-}
-.btn--danger:hover { filter: brightness(1.08); }
 
 /* ── Review mode (/tinjau) ────────────────────────────────────────────────── */
 .review-switch {

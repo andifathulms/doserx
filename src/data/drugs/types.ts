@@ -38,9 +38,8 @@ export type DrugCategory =
 // organises its drug list (Kardiovaskular, Hematoimun-Respirasi, Neurologi,
 // Analgetik, Cairan & Elektrolit, Gastrointestinal, Antibiotik, Obat Intubasi,
 // Lain-lain). The finer `category` above stays as a sub-filter (Anti-infeksi →
-// Antibiotik / Antivirus / …) and for search. Every group needs an entry in
-// groupColors.ts and a matching [data-group] rule in index.css in both themes
-// (groupColors.test.ts fails otherwise).
+// Antibiotik / Antivirus / …) and for search. Groups carry no colour (v3:
+// colour is reserved for clinical state).
 export type DrugGroup =
   | 'Kardiovaskular'
   | 'Respirasi & Alergi'

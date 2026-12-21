@@ -180,15 +180,15 @@ function buildRecipePrintHtml(
   return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
 <title>Resep Puyer — DoseRx</title>
 <style>
-  /* Literal values matching index.css's ward/mono token block — kept in
+  /* Literal values matching index.css's v3 ink tokens (--ink, --ink-muted, --ink-faint, --line-strong) — kept in
      sync by hand, since this document has no link to that stylesheet. The
      print sheet stays on system fonts: it opens in a popup that cannot see
      the app's self-hosted files, and a printer never needs them. */
   :root {
-    --ward-900: #0f1e2a;
-    --ward-600: #3b4a47;
-    --ward-500: #56655f;
-    --ward-400: #7f8f8b;
+    --ward-900: #141a22;
+    --ward-600: #4f5866;
+    --ward-500: #646c79;
+    --ward-400: #8a8f98;
     --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', monospace;
   }

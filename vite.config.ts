@@ -7,7 +7,7 @@ import { SITE } from './src/site'
 
 /**
  * The browser-chrome tint (theme-color meta tag, PWA manifest/splash) has to
- * agree with the app's own ward palette, but used to live as a
+ * agree with the app's own palette (--ink, --bg), but used to live as a
  * literal copy of the ink/canvas tokens in site.ts — the exact "duplicated
  * literal that quietly drifts" this project has a standing rule against
  * (DESIGN-REWORK.md §9). Reading them straight out of index.css's token
@@ -20,7 +20,7 @@ function readWardTokens() {
     if (!m) throw new Error(`vite.config.ts: --${name} not found in src/index.css`)
     return m[1]
   }
-  return { themeColor: find('ward-900'), backgroundColor: find('ward-50') }
+  return { themeColor: find('ink'), backgroundColor: find('bg') }
 }
 
 const { themeColor, backgroundColor } = readWardTokens()
@@ -131,9 +131,9 @@ export default defineConfig({
           }
           // The drug catalog: needed by the calculator, the catalog index and
           // every drug page, but NOT by the methodology page.
-          // categories.ts and groupColors.ts are small lookup tables the
+          // categories.ts is a small lookup table the
           // landing page needs without the 92 drugs behind them.
-          if (/\/src\/data\/(categories|groupColors)\.ts/.test(id)) return undefined
+          if (/\/src\/data\/categories\.ts/.test(id)) return undefined
           if (id.includes('/src/data/')) return 'catalog'
           // Landing and about copy, shared by the two bilingual routes only.
           if (id.includes('/src/content/')) return 'content'

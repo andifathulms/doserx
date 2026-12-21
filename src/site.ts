@@ -22,8 +22,6 @@ export const SITE = {
   ogImage: 'og.png',
 } as const
 
-// themeColor/backgroundColor used to be duplicated here as literals — DESIGN-
-// REWORK.md §9 flagged that a theme change would leave the browser chrome
-// behind. vite.config.ts now reads --ward-900/--ward-50 straight out of
-// index.css instead (see readStoneTokens() there), so there is exactly one
-// place those values live.
+// themeColor/backgroundColor are not duplicated here: vite.config.ts reads
+// --ink and --bg straight out of index.css (readWardTokens), so there is
+// exactly one place those values live.
