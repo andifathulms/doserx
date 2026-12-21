@@ -5,6 +5,7 @@ import { NavIcon } from './NavIcons'
 import { NAV_ITEMS, NavItem, routeTitle } from '../routes'
 import { Theme, loadTheme, saveTheme } from '../lib/storage'
 import { PatientBar } from './PatientBar'
+import { fmt } from '../lib/format'
 
 /**
  * Site chrome for a multi-page app.
@@ -106,7 +107,7 @@ export function SiteHeader({ historyCount, path, showPatient = false }: SiteHead
               >
                 {item.label}
                 {item.id === 'history' && historyCount > 0 && (
-                  <span className="site-nav__count">{historyCount}</span>
+                  <span className="site-nav__count">{fmt(historyCount)}</span>
                 )}
               </Link>
             )
@@ -144,7 +145,7 @@ export function BottomNav({ path, historyCount }: { path: string; historyCount: 
             <span className="bottom-nav__icon">
               <NavIcon name={item.icon} />
               {item.id === 'history' && historyCount > 0 && (
-                <span className="bottom-nav__count">{historyCount}</span>
+                <span className="bottom-nav__count">{fmt(historyCount)}</span>
               )}
             </span>
             <span className="bottom-nav__label">{item.label}</span>

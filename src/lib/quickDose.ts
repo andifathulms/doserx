@@ -1,6 +1,7 @@
 import { Regimen } from '../data/catalog'
 import { calculate, calculateFixed } from './calculate'
 import { calculateInfusion } from './calculateInfusion'
+import { fmt } from './format'
 
 /**
  * The dose a drug row shows inline in the Obat list, for the current weight —
@@ -33,9 +34,9 @@ export function quickDose(regimen: Regimen, weightKg: number): QuickDose | null 
     })
     if (!out.valid) return null
     return {
-      value: String(out.ratePerHr),
+      value: fmt(out.ratePerHr),
       unit: 'mL/jam',
-      sub: `${i.doseDefault} ${i.doseUnit}`,
+      sub: `${fmt(i.doseDefault)} ${i.doseUnit}`,
       capped: false,
     }
   }
@@ -55,13 +56,13 @@ export function quickDose(regimen: Regimen, weightKg: number): QuickDose | null 
         })
   if (!out.valid) return null
   return {
-    value: String(out.perDose),
+    value: fmt(out.perDose),
     unit: 'mg',
     sub: p.showMcg
-      ? `${Math.round(out.perDose * 1000 * 10) / 10} mcg`
+      ? `${fmt(Math.round(out.perDose * 1000 * 10) / 10)} mcg`
       : out.volume != null
-        ? `${out.volume} mL`
-        : `${p.freq}×/hari`,
+        ? `${fmt(out.volume)} mL`
+        : `${fmt(p.freq)}×/hari`,
     capped: out.cappedByMaxDay || out.cappedByMaxSingle,
   }
 }
@@ -72,12 +73,12 @@ const r2 = (n: number) => Math.round(n * 100) / 100
 export function dosingSummary(regimen: Regimen): string {
   if (regimen.kind === 'infusion') {
     const i = regimen.infusion
-    return `${i.doseMin}–${i.doseMax} ${i.doseUnit}`
+    return `${fmt(i.doseMin)}–${fmt(i.doseMax)} ${i.doseUnit}`
   }
   const p = regimen.preset
-  if (p.fixedDoseMg != null) return `${p.fixedDoseMg} mg · ${p.freq}×/hari`
+  if (p.fixedDoseMg != null) return `${fmt(p.fixedDoseMg)} mg · ${fmt(p.freq)}×/hari`
   if (p.dosePerKgMin != null && p.dosePerKgMax != null) {
-    return `${r2(p.dosePerKgMin / p.freq)}–${r2(p.dosePerKgMax / p.freq)} mg/kg/kali`
+    return `${fmt(r2(p.dosePerKgMin / p.freq))}–${fmt(r2(p.dosePerKgMax / p.freq))} mg/kg/kali`
   }
-  return `${r2(p.dosePerKg / p.freq)} mg/kg/kali`
+  return `${fmt(r2(p.dosePerKg / p.freq))} mg/kg/kali`
 }

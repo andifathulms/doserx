@@ -3,6 +3,7 @@ import { Cross2Icon, MinusIcon, PlusIcon } from '@radix-ui/react-icons'
 import { usePatient } from '../lib/patient'
 import { estimateWeight } from '../lib/estimateWeight'
 import { isInvalidPositiveNumber } from '../lib/validateNumber'
+import { fmt, toInput } from '../lib/format'
 
 /**
  * The patient bar — the one place the weight is entered, pinned under the
@@ -23,7 +24,7 @@ export function PatientBar() {
     const current = weightKg ?? 0
     const size = current < 10 ? 0.5 : 1
     const next = Math.max(size, Math.round((current + direction * size) / size) * size)
-    setWeight(String(next))
+    setWeight(toInput(next))
   }
 
   return (
@@ -54,10 +55,8 @@ export function PatientBar() {
             <input
               id="patient-weight"
               className="patient-bar__input"
-              type="number"
+              type="text"
               inputMode="decimal"
-              min="0"
-              step="0.1"
               placeholder="—"
               value={weight}
               aria-invalid={invalid}
@@ -132,7 +131,7 @@ export function PatientBar() {
       {estimating && (
         <AgeEstimator
           onEstimate={(kg, from) => {
-            setWeight(String(kg), from)
+            setWeight(toInput(kg), from)
             setEstimating(false)
           }}
         />
@@ -194,12 +193,12 @@ function AgeEstimator({ onEstimate }: { onEstimate: (kg: number, from: string) =
           disabled={estimate == null}
           onClick={() => estimate && onEstimate(estimate.kg, `${estimate.expression} · ${estimate.formula}`)}
         >
-          Pakai {estimate ? `${estimate.kg} kg` : ''}
+          Pakai {estimate ? `${fmt(estimate.kg)} kg` : ''}
         </button>
       </div>
       {estimate ? (
         <p className="estimate-panel__result" role="status">
-          Estimasi: <strong>{estimate.kg} kg</strong>
+          Estimasi: <strong>{fmt(estimate.kg)} kg</strong>
           <span className="estimate-panel__working">
             {' '}= {estimate.expression} · {estimate.formula}
           </span>

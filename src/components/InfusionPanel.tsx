@@ -9,6 +9,7 @@ import { useSettled } from '../lib/announce'
 import { titrationSteps } from '../lib/titration'
 import { AnswerPanel } from './AnswerPanel'
 import { isInvalidPositiveNumber } from '../lib/validateNumber'
+import { fmt, toInput, parseNum } from '../lib/format'
 
 function InfusionResultCard({
   result,
@@ -26,9 +27,9 @@ function InfusionResultCard({
   function buildText(): string {
     const lines = [
       `Infus ${drug.name} — ${weight} kg`,
-      `Dosis total: ${parseFloat(weight) > 0 ? result.totalDose : '?'} ${result.totalDoseUnit}`,
-      `Kecepatan: ${result.ratePerHr} mL/jam`,
-      `Tetesan: ${result.dropsMacro} tpm (makro) / ${result.dropsMicro} tpm (mikro)`,
+      `Dosis total: ${parseNum(weight) > 0 ? result.totalDose : '?'} ${result.totalDoseUnit}`,
+      `Kecepatan: ${fmt(result.ratePerHr)} mL/jam`,
+      `Tetesan: ${fmt(result.dropsMacro)} tpm (makro) / ${fmt(result.dropsMicro)} tpm (mikro)`,
       '— DoseRx',
     ]
     return lines.join('\n')
@@ -54,12 +55,12 @@ function InfusionResultCard({
         label={`Hasil infus ${drug.name}`}
         primary={{ label: 'Kecepatan', value: result.ratePerHr, unit: 'mL/jam' }}
         secondary={{ label: 'Makro · 20 gtt/mL', value: result.dropsMacro, unit: 'tpm' }}
-        facts={[`Mikro ${result.dropsMicro} tpm`, `Total ${result.totalDose} ${result.totalDoseUnit}`]}
+        facts={[`Mikro ${fmt(result.dropsMicro)} tpm`, `Total ${fmt(result.totalDose)} ${result.totalDoseUnit}`]}
         steps={result.steps}
       />
 
       <div className="infusion-result__dose-summary">
-        Total dosis: <strong>{result.totalDose} {result.totalDoseUnit}</strong>
+        Total dosis: <strong>{fmt(result.totalDose)} {result.totalDoseUnit}</strong>
       </div>
 
       {/* This mode hides the app's most dangerous arithmetic — mg↔mcg (×1000)
@@ -129,9 +130,9 @@ export function InfusionPanel() {
  */
 export function InfusionCalculator({ drug, onDrugPage = false }: { drug: InfusionPreset; onDrugPage?: boolean }) {
   const { weightKg } = usePatient()
-  const [dose, setDose] = useState(String(drug.doseDefault))
-  const [stockConc, setStockConc] = useState(String(drug.stockConcentration))
-  const [diluentVol, setDiluentVol] = useState(String(drug.diluentVolumeDefault))
+  const [dose, setDose] = useState(toInput(drug.doseDefault))
+  const [stockConc, setStockConc] = useState(toInput(drug.stockConcentration))
+  const [diluentVol, setDiluentVol] = useState(toInput(drug.diluentVolumeDefault))
 
   // Live, like every other calculator — no "Hitung" step.
   // Whole-patient units (mcg/mnt, mg/jam) need no weight.
@@ -140,20 +141,20 @@ export function InfusionCalculator({ drug, onDrugPage = false }: { drug: Infusio
     if (weightKg == null && !weightFree) return null
     return calculateInfusion({
       weight: weightKg ?? NaN,
-      dose: parseFloat(dose),
+      dose: parseNum(dose),
       doseUnit: drug.doseUnit,
-      stockConcentration: parseFloat(stockConc),
+      stockConcentration: parseNum(stockConc),
       stockUnit: drug.stockUnit,
-      diluentVolume: parseFloat(diluentVol),
+      diluentVolume: parseNum(diluentVol),
     })
   }, [drug, weightFree, weightKg, dose, stockConc, diluentVol])
   const result: InfusionResult | null = outcome && outcome.valid ? outcome : null
   const error = outcome && !outcome.valid ? outcome.error : null
   const announcement = useSettled(
     result
-      ? `${drug.name}: ${result.ratePerHr} mililiter per jam, ` +
-          `${result.dropsMacro} tetes per menit makro, ` +
-          `${result.dropsMicro} tetes per menit mikro.`
+      ? `${drug.name}: ${fmt(result.ratePerHr)} mililiter per jam, ` +
+          `${fmt(result.dropsMacro)} tetes per menit makro, ` +
+          `${fmt(result.dropsMicro)} tetes per menit mikro.`
       : '',
   )
 
@@ -173,7 +174,7 @@ export function InfusionCalculator({ drug, onDrugPage = false }: { drug: Infusio
         <InfusionResultCard
           result={result}
           drug={drug}
-          weight={weightKg != null && !weightFree ? String(weightKg) : ''}
+          weight={weightKg != null && !weightFree ? toInput(weightKg) : ''}
           hideName={onDrugPage}
         />
       )}
@@ -181,9 +182,9 @@ export function InfusionCalculator({ drug, onDrugPage = false }: { drug: Infusio
         <TitrationTable
           drug={drug}
           weightKg={weightKg}
-          stockConc={parseFloat(stockConc)}
-          diluentVol={parseFloat(diluentVol)}
-          currentDose={parseFloat(dose)}
+          stockConc={parseNum(stockConc)}
+          diluentVol={parseNum(diluentVol)}
+          currentDose={parseNum(dose)}
         />
       )}
 
@@ -194,14 +195,13 @@ export function InfusionCalculator({ drug, onDrugPage = false }: { drug: Infusio
         <div className="field">
           <label className="label" htmlFor="infusion-dose">
             Dosis ({drug.doseUnit})
-            <span className="label--range"> [{drug.doseMin}–{drug.doseMax}]</span>
+            <span className="label--range"> [{fmt(drug.doseMin)}–{fmt(drug.doseMax)}]</span>
           </label>
           <input
             id="infusion-dose"
             className={`input${isInvalidPositiveNumber(dose) ? ' input--invalid' : ''}`}
-            type="number"
-            min="0"
-            step="0.01"
+            type="text"
+            inputMode="decimal"
             value={dose}
             aria-invalid={isInvalidPositiveNumber(dose)}
             onChange={(e) => { setDose(e.target.value) }}
@@ -215,9 +215,8 @@ export function InfusionCalculator({ drug, onDrugPage = false }: { drug: Infusio
           <input
             id="infusion-conc"
             className={`input${isInvalidPositiveNumber(stockConc) ? ' input--invalid' : ''}`}
-            type="number"
-            min="0"
-            step="0.1"
+            type="text"
+            inputMode="decimal"
             value={stockConc}
             aria-invalid={isInvalidPositiveNumber(stockConc)}
             onChange={(e) => { setStockConc(e.target.value) }}
@@ -236,9 +235,8 @@ export function InfusionCalculator({ drug, onDrugPage = false }: { drug: Infusio
           <input
             id="infusion-vol"
             className={`input${isInvalidPositiveNumber(diluentVol) ? ' input--invalid' : ''}`}
-            type="number"
-            min="0"
-            step="1"
+            type="text"
+            inputMode="decimal"
             value={diluentVol}
             aria-invalid={isInvalidPositiveNumber(diluentVol)}
             onChange={(e) => { setDiluentVol(e.target.value) }}
@@ -288,8 +286,8 @@ function TitrationTable({
     <div className="titration">
       <table className="titration__table">
         <caption className="titration__caption">
-          Tabel titrasi — {weightKg != null && !isWeightFreeUnit(drug.doseUnit) ? `${weightKg} kg, ` : ''}
-          stok {stockConc} {drug.stockUnit}
+          Tabel titrasi — {weightKg != null && !isWeightFreeUnit(drug.doseUnit) ? `${fmt(weightKg)} kg, ` : ''}
+          stok {fmt(stockConc)} {drug.stockUnit}
         </caption>
         <thead>
           <tr>
@@ -301,9 +299,9 @@ function TitrationTable({
         <tbody>
           {rows.map((r) => (
             <tr key={r.step} className={`titration__row${r.step === currentDose ? ' titration__row--current' : ''}`}>
-              <th scope="row">{r.step}</th>
-              <td>{r.rate}</td>
-              <td>{r.drops}</td>
+              <th scope="row">{fmt(r.step)}</th>
+              <td>{fmt(r.rate)}</td>
+              <td>{fmt(r.drops)}</td>
             </tr>
           ))}
         </tbody>

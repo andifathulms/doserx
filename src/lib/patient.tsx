@@ -1,5 +1,6 @@
 import { ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { Population, loadPatient, loadPopulation, savePatient, savePopulation } from './storage'
+import { parseNum, toInput } from './format'
 
 /**
  * The current patient — weight and Anak/Dewasa — shared by every tool.
@@ -29,7 +30,7 @@ export interface PatientState {
 }
 
 export function parseWeight(value: string): number | null {
-  const n = parseFloat(value)
+  const n = parseNum(value)
   return isFinite(n) && n > 0 && n < 400 ? n : null
 }
 
@@ -53,7 +54,10 @@ export function PatientProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const stored = loadPatient()
     if (stored) {
-      setWeightRaw(stored.weight)
+      // Saved before the decimal-comma switch as "12.5"; show it the way the
+      // rest of the app now writes it.
+      const kg = parseWeight(stored.weight)
+      setWeightRaw(kg != null ? toInput(kg) : stored.weight)
       setEstimatedFrom(stored.estimatedFrom)
     }
     setPopulationRaw(loadPopulation())

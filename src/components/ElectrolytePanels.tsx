@@ -13,6 +13,7 @@ import {
   sodiumBolus,
   sodiumDeficit,
 } from '../lib/calculateElectrolyte'
+import { fmt, parseNum } from '../lib/format'
 
 /**
  * Sodium and potassium correction — drafts awaiting clinical review, shown
@@ -45,8 +46,8 @@ export function SodiumCorrection() {
     if (weightKg == null || !current || !target) return null
     return sodiumDeficit({
       weight: weightKg,
-      current: parseFloat(current),
-      target: parseFloat(target),
+      current: parseNum(current),
+      target: parseNum(target),
       // 0.6 for children and adult men. Adult women and the elderly are 0.5;
       // the app does not ask sex, so it uses the higher figure and says so.
       tbwFraction: 0.6,
@@ -92,7 +93,7 @@ export function SodiumCorrection() {
               <input
                 id="na-current"
                 className={`input${isInvalidPositiveNumber(current) ? ' input--invalid' : ''}`}
-                type="number"
+                type="text"
                 inputMode="decimal"
                 placeholder="misal 120"
                 value={current}
@@ -104,7 +105,7 @@ export function SodiumCorrection() {
               <input
                 id="na-target"
                 className={`input${isInvalidPositiveNumber(target) ? ' input--invalid' : ''}`}
-                type="number"
+                type="text"
                 inputMode="decimal"
                 placeholder="misal 128"
                 value={target}
@@ -117,9 +118,9 @@ export function SodiumCorrection() {
             <div className="result-card">
               <AnswerPanel
                 label="Defisit natrium"
-                primary={{ label: 'NaCl 3%', value: deficit.volumeMl, unit: 'mL', sub: `defisit ${deficit.deficitMeq} mEq` }}
+                primary={{ label: 'NaCl 3%', value: deficit.volumeMl, unit: 'mL', sub: `defisit ${fmt(deficit.deficitMeq)} mEq` }}
                 secondary={{ label: 'Paling cepat', value: deficit.minHours, unit: 'jam' }}
-                facts={[`≈ ${deficit.rateMlPerHr} mL/jam`, `maks naik ${NA_MAX_RISE_PER_24H} mEq/L per 24 jam`]}
+                facts={[`≈ ${fmt(deficit.rateMlPerHr)} mL/jam`, `maks naik ${fmt(NA_MAX_RISE_PER_24H)} mEq/L per 24 jam`]}
                 steps={deficit.steps}
               />
               <p className="result-card__pending-hint">
@@ -151,10 +152,10 @@ export function PotassiumCorrection() {
     if (weightKg == null) return null
     return potassiumCorrection({
       weight: weightKg,
-      meqPerKg: parseFloat(meqPerKg),
-      hours: parseFloat(hours),
-      bagMl: parseFloat(bagMl),
-      stockMeqPerMl: parseFloat(stock),
+      meqPerKg: parseNum(meqPerKg),
+      hours: parseNum(hours),
+      bagMl: parseNum(bagMl),
+      stockMeqPerMl: parseNum(stock),
     })
   }, [weightKg, meqPerKg, hours, bagMl, stock])
 
@@ -172,31 +173,31 @@ export function PotassiumCorrection() {
         <div className="result-card">
           <AnswerPanel
             label="Koreksi kalium"
-            primary={{ label: 'Tambahkan KCl', value: out.kclMl, unit: 'mL', sub: `${out.doseMeq} mEq ke ${bagMl} mL` }}
+            primary={{ label: 'Tambahkan KCl', value: out.kclMl, unit: 'mL', sub: `${fmt(out.doseMeq)} mEq ke ${bagMl} mL` }}
             secondary={{ label: 'Kecepatan', value: out.rateMlPerHr, unit: 'mL/jam', sub: `${hours} jam` }}
             capped={out.cappedDose}
-            facts={[`${out.finalMeqPerL} mEq/L`, `${out.rateMeqPerKgHr} mEq/kg/jam`]}
+            facts={[`${fmt(out.finalMeqPerL)} mEq/L`, `${fmt(out.rateMeqPerKgHr)} mEq/kg/jam`]}
             steps={out.steps}
           />
           {(out.tooConcentrated || out.tooConcentratedPeripheral || out.tooFast) && (
             <div className="notices">
               {out.tooConcentrated && (
                 <p className="notice notice--alert">
-                  <strong>Terlalu pekat: {out.finalMeqPerL} mEq/L.</strong> Di atas {KCL_ABSOLUTE_MAX_MEQ_PER_L} mEq/L —
+                  <strong>Terlalu pekat: {fmt(out.finalMeqPerL)} mEq/L.</strong> Di atas {fmt(KCL_ABSOLUTE_MAX_MEQ_PER_L)} mEq/L —
                   jangan diberikan. Tambah volume pelarut.
                 </p>
               )}
               {!out.tooConcentrated && out.tooConcentratedPeripheral && (
                 <p className="notice notice--draft">
-                  <strong>{out.finalMeqPerL} mEq/L</strong> melebihi batas jalur perifer
-                  ({KCL_PERIPHERAL_MAX_MEQ_PER_L} mEq/L) — perlu jalur sentral dan monitor EKG, atau
+                  <strong>{fmt(out.finalMeqPerL)} mEq/L</strong> melebihi batas jalur perifer
+                  ({fmt(KCL_PERIPHERAL_MAX_MEQ_PER_L)} mEq/L) — perlu jalur sentral dan monitor EKG, atau
                   tambah volume pelarut.
                 </p>
               )}
               {out.tooFast && (
                 <p className="notice notice--alert">
-                  <strong>Terlalu cepat: {out.rateMeqPerKgHr} mEq/kg/jam.</strong> Maks{' '}
-                  {KCL_MAX_MEQ_PER_KG_HR} mEq/kg/jam — perpanjang waktu pemberian.
+                  <strong>Terlalu cepat: {fmt(out.rateMeqPerKgHr)} mEq/kg/jam.</strong> Maks{' '}
+                  {fmt(KCL_MAX_MEQ_PER_KG_HR)} mEq/kg/jam — perpanjang waktu pemberian.
                 </p>
               )}
             </div>
@@ -214,9 +215,8 @@ export function PotassiumCorrection() {
           <input
             id="k-dose"
             className={`input${isInvalidPositiveNumber(meqPerKg) ? ' input--invalid' : ''}`}
-            type="number"
+            type="text"
             inputMode="decimal"
-            step="0.1"
             value={meqPerKg}
             onChange={(e) => setMeqPerKg(e.target.value)}
           />
@@ -226,9 +226,8 @@ export function PotassiumCorrection() {
           <input
             id="k-hours"
             className={`input${isInvalidPositiveNumber(hours) ? ' input--invalid' : ''}`}
-            type="number"
+            type="text"
             inputMode="decimal"
-            step="0.5"
             value={hours}
             onChange={(e) => setHours(e.target.value)}
           />
@@ -238,17 +237,16 @@ export function PotassiumCorrection() {
           <input
             id="k-bag"
             className={`input${isInvalidPositiveNumber(bagMl) ? ' input--invalid' : ''}`}
-            type="number"
+            type="text"
             inputMode="decimal"
-            step="10"
             value={bagMl}
             onChange={(e) => setBagMl(e.target.value)}
           />
         </div>
       </div>
       <p className="field__hint">
-        Acuan batas: maks {KCL_MAX_MEQ_PER_KG_HR} mEq/kg/jam dan 40 mEq per pemberian; jalur perifer
-        ≤{KCL_PERIPHERAL_MAX_MEQ_PER_L} mEq/L (BNFc, IDAI).
+        Acuan batas: maks {fmt(KCL_MAX_MEQ_PER_KG_HR)} mEq/kg/jam dan 40 mEq per pemberian; jalur perifer
+        ≤{fmt(KCL_PERIPHERAL_MAX_MEQ_PER_L)} mEq/L (BNFc, IDAI).
       </p>
     </>
   )

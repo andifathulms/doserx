@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { DEMO_DRUG } from '../data/landing-facts'
 import { calculate } from '../lib/calculate'
+import { fmt } from '../lib/format'
 
 /**
  * The live demo: move the weight, watch every number re-derive.
@@ -32,9 +33,9 @@ const LABELS = {
     more: 'Tambah berat contoh ke',
     kg: 'kilogram',
     capped: (name: string, kg: number) =>
-      `Di berat ini dosis sudah menyentuh batas maksimum ${name} — di atas ${kg} kg dosis berhenti mengikuti berat badan.`,
+      `Di berat ini dosis sudah menyentuh batas maksimum ${name} — di atas ${fmt(kg)} kg dosis berhenti mengikuti berat badan.`,
     note: (typical: number, min?: number, max?: number) =>
-      `Angka contoh dengan dosis tipikal ${typical} mg/kg/hari (rentang ${min}–${max}).`,
+      `Angka contoh dengan dosis tipikal ${fmt(typical)} mg/kg/hari (rentang ${fmt(min)}–${fmt(max)}).`,
   },
   en: {
     for: 'for a child',
@@ -49,9 +50,9 @@ const LABELS = {
     more: 'Increase example weight to',
     kg: 'kilograms',
     capped: (name: string, kg: number) =>
-      `At this weight the dose has reached the ${name} maximum — above ${kg} kg it stops following body weight.`,
+      `At this weight the dose has reached the ${name} maximum — above ${fmt(kg)} kg it stops following body weight.`,
     note: (typical: number, min?: number, max?: number) =>
-      `Example figures using the typical ${typical} mg/kg/day dose (range ${min}–${max}).`,
+      `Example figures using the typical ${fmt(typical)} mg/kg/day dose (range ${fmt(min)}–${fmt(max)}).`,
   },
 } as const
 
@@ -94,19 +95,19 @@ export function WorkedExample({ lang = 'id' }: { lang?: 'id' | 'en' }) {
               className="demo__step-btn"
               onClick={() => setWeight((w) => Math.max(MIN_KG, w - STEP_KG))}
               disabled={weight <= MIN_KG}
-              aria-label={`${t.less} ${Math.max(MIN_KG, weight - STEP_KG)} ${t.kg}`}
+              aria-label={`${t.less} ${fmt(Math.max(MIN_KG, weight - STEP_KG))} ${t.kg}`}
             >
               −
             </button>
             <span className="demo__weight">
-              {weight} <span className="demo__unit">kg</span>
+              {fmt(weight)} <span className="demo__unit">kg</span>
             </span>
             <button
               type="button"
               className="demo__step-btn"
               onClick={() => setWeight((w) => Math.min(MAX_KG, w + STEP_KG))}
               disabled={weight >= MAX_KG}
-              aria-label={`${t.more} ${Math.min(MAX_KG, weight + STEP_KG)} ${t.kg}`}
+              aria-label={`${t.more} ${fmt(Math.min(MAX_KG, weight + STEP_KG))} ${t.kg}`}
             >
               +
             </button>
@@ -118,17 +119,17 @@ export function WorkedExample({ lang = 'id' }: { lang?: 'id' | 'en' }) {
         <div className="demo__panel demo__panel--out" role="status">
           <span className="demo__label">{t.result}</span>
           <p className="demo__result">
-            <strong>{out.perDose}</strong>
+            <strong>{fmt(out.perDose)}</strong>
             <span className="demo__unit"> mg {t.perDose}</span>
           </p>
           {out.volume != null && (
             <p className="demo__result demo__result--sub">
-              <strong>{out.volume}</strong>
+              <strong>{fmt(out.volume)}</strong>
               <span className="demo__unit"> mL {t.syrup}</span>
             </p>
           )}
           <span className="demo__freq">
-            {drug.freq}×{t.perDay}
+            {fmt(drug.freq)}×{t.perDay}
           </span>
         </div>
       </div>

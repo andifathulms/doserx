@@ -4,6 +4,7 @@ import { Link } from '../lib/router'
 import { Lang } from '../content/landing'
 import { ABOUT, ABOUT_PATHS, SOURCE_COUNTS, ABOUT_FACTS } from '../content/about'
 import { Reveal } from '../components/Reveal'
+import { fmt } from '../lib/format'
 
 /**
  * /tentang and /en/about — the methodology page.
@@ -54,13 +55,13 @@ export function AboutPage({ lang }: { lang: Lang }) {
               {SOURCE_COUNTS.map(([source, count]) => (
                 <tr key={source}>
                   <th scope="row">{source}</th>
-                  <td>{count}</td>
+                  <td>{fmt(count)}</td>
                 </tr>
               ))}
               {ABOUT_FACTS.uncited > 0 && (
                 <tr>
                   <th scope="row">—</th>
-                  <td>{ABOUT_FACTS.uncited}</td>
+                  <td>{fmt(ABOUT_FACTS.uncited)}</td>
                 </tr>
               )}
             </tbody>

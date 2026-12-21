@@ -1,4 +1,5 @@
 import { DrugForm } from '../data/drugs'
+import { fmt } from './format'
 
 export interface FormSuggestion {
   form: string
@@ -92,7 +93,7 @@ function formName(f: DrugForm): string {
   const base = FORM_NAME[f.form] ?? f.form
   if (f.label) return `${base} ${f.label}`
   if (f.form === 'tablet' || f.form === 'capsule' || f.form === 'rectal') {
-    return `${base} ${f.strength}mg`
+    return `${base} ${fmt(f.strength)} mg`
   }
   return base
 }
@@ -102,10 +103,10 @@ function solidCount(mg: number, strength: number): number {
 }
 function solidAmt(mg: number, strength: number): string {
   const c = solidCount(mg, strength)
-  return FRACTION_LABEL[c] ?? String(c)
+  return FRACTION_LABEL[c] ?? fmt(c)
 }
 function liquidAmt(mg: number, strength: number): string {
-  return String(round2(mg / strength))
+  return fmt(round2(mg / strength))
 }
 
 /**
@@ -141,7 +142,7 @@ export function describeForms(
     }
 
     const line: FormDoseLine = {
-      key: `${f.form}-${f.strength}-${f.label ?? ''}`,
+      key: `${f.form}-${fmt(f.strength)}-${f.label ?? ''}`,
       name: formName(f),
       unit,
       value,
@@ -170,13 +171,13 @@ export function suggestForms(perDose: number, forms: DrugForm[]): FormSuggestion
       const exact = perDose / f.strength
       const count = roundToFraction(exact, SOLID_FRACTIONS)
       const formLabel = FORM_LABEL[f.form]
-      const countLabel = FRACTION_LABEL[count] ?? String(count)
+      const countLabel = FRACTION_LABEL[count] ?? fmt(count)
       const labelPart = f.label ? ` (${f.label})` : ''
       suggestions.push({
         form: f.form,
         strength: f.strength,
         count,
-        display: `${countLabel} ${formLabel} ${f.strength}mg${labelPart}`,
+        display: `${countLabel} ${formLabel} ${fmt(f.strength)} mg${labelPart}`,
         actualDose: round2(count * f.strength),
         label: f.label,
       })
@@ -188,20 +189,20 @@ export function suggestForms(perDose: number, forms: DrugForm[]): FormSuggestion
         form: f.form,
         strength: f.strength,
         count: vol,
-        display: `${vol} mL${labelPart}`,
+        display: `${fmt(vol)} mL${labelPart}`,
         actualDose: round2(vol * f.strength),
         label: f.label,
       })
     } else if (f.form === 'rectal') {
       // pick the nearest rectal suppository
       const count = roundToFraction(perDose / f.strength, SOLID_FRACTIONS)
-      const countLabel = FRACTION_LABEL[count] ?? String(count)
+      const countLabel = FRACTION_LABEL[count] ?? fmt(count)
       const labelPart = f.label ? ` — ${f.label}` : ''
       suggestions.push({
         form: f.form,
         strength: f.strength,
         count,
-        display: `${countLabel} supp ${f.strength}mg${labelPart}`,
+        display: `${countLabel} supp ${fmt(f.strength)} mg${labelPart}`,
         actualDose: round2(count * f.strength),
         label: f.label,
       })

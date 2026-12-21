@@ -1,3 +1,4 @@
+import { fmt } from './format'
 /**
  * Geometry for DosePositionBand (DESIGN-REWORK.md §3) — where a computed
  * dose falls, in mg/kg/day, relative to a drug's published range and its
@@ -175,7 +176,7 @@ const ZONE_SENTENCE: Record<BandZoneKind, string> = {
 }
 
 function trimNum(n: number): string {
-  return String(Math.round(n * 100) / 100)
+  return fmt(Math.round(n * 100) / 100)
 }
 
 /**

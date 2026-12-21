@@ -5,6 +5,7 @@ import { loadRecents, loadFavorites, recordRecent, toggleFavorite } from '../lib
 import { scoreDrug } from '../lib/search'
 import { COMMON_DRUG_IDS, groupOf } from '../data/categories'
 import { GroupFilter, GroupSelection, NO_GROUP, filterByGroup, groupDrugs } from './GroupFilter'
+import { fmt } from '../lib/format'
 
 // ── Single-select mode (Preset tab) ──────────────────────────────────────────
 
@@ -137,9 +138,9 @@ export function DrugGrid(props: DrugGridProps) {
           <span className="drug-card__route">{drug.route}</span>
           {(drug.minAgeMonths || drug.minWeightKg) && (
             <span className="drug-card__gate">
-              {drug.minAgeMonths ? `≥${drug.minAgeMonths < 12 ? `${drug.minAgeMonths} bln` : `${drug.minAgeMonths / 12} th`}` : ''}
+              {drug.minAgeMonths ? `≥${drug.minAgeMonths < 12 ? `${fmt(drug.minAgeMonths)} bln` : `${fmt(drug.minAgeMonths / 12)} th`}` : ''}
               {drug.minAgeMonths && drug.minWeightKg ? ' · ' : ''}
-              {drug.minWeightKg ? `≥${drug.minWeightKg} kg` : ''}
+              {drug.minWeightKg ? `≥${fmt(drug.minWeightKg)} kg` : ''}
             </span>
           )}
           {selected && (
@@ -173,7 +174,7 @@ export function DrugGrid(props: DrugGridProps) {
           {props.mode === 'multi' ? 'Pilih obat untuk racikan' : 'Pilih obat'}
         </h2>
         <p className="grid-lede__meta">
-          {drugs.length} obat siap pakai — cari nama, merek, atau keluhan, atau telusuri per kategori.
+          {fmt(drugs.length)} obat siap pakai — cari nama, merek, atau keluhan, atau telusuri per kategori.
         </p>
       </div>
 
@@ -188,7 +189,7 @@ export function DrugGrid(props: DrugGridProps) {
           aria-label="Cari obat"
         />
         {props.mode === 'multi' && props.selectedIds.length > 0 && (
-          <span className="drug-selected-count">{props.selectedIds.length} dipilih</span>
+          <span className="drug-selected-count">{fmt(props.selectedIds.length)} dipilih</span>
         )}
       </div>
 
@@ -218,7 +219,7 @@ export function DrugGrid(props: DrugGridProps) {
           <p className="empty-hint">Tidak ada hasil untuk "{search}".</p>
         ) : (
           <div className="drug-category-group">
-            <div className="drug-category-label">Hasil ({ranked.length})</div>
+            <div className="drug-category-label">Hasil ({fmt(ranked.length)})</div>
             <div className="drug-grid">{ranked.map(renderCard)}</div>
           </div>
         )

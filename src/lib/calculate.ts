@@ -1,3 +1,4 @@
+import { fmt } from './format'
 export interface CalcInput {
   weight: number
   dosePerKg: number
@@ -72,7 +73,7 @@ export function calculate(input: CalcInput): CalcOutput {
   steps.push({
     kind: 'daily',
     expression: `${trim(weight)} kg × ${trim(dosePerKg)} mg/kg/hari`,
-    result: `${roundMg(rawDailyDose)} mg/hari`,
+    result: `${fmt(roundMg(rawDailyDose))} mg/hari`,
   })
 
   const hasMaxDay = maxDay != null && isFinite(maxDay) && maxDay > 0
@@ -81,7 +82,7 @@ export function calculate(input: CalcInput): CalcOutput {
     cappedByMaxDay = true
     steps.push({
       kind: 'capDay',
-      expression: `${roundMg(rawDailyDose)} mg/hari melebihi maks ${trim(maxDay!)} mg/hari`,
+      expression: `${fmt(roundMg(rawDailyDose))} mg/hari melebihi maks ${trim(maxDay!)} mg/hari`,
       result: `${trim(maxDay!)} mg/hari`,
     })
   }
@@ -92,8 +93,8 @@ export function calculate(input: CalcInput): CalcOutput {
 
   steps.push({
     kind: 'perDose',
-    expression: `${roundMg(dailyDose)} mg/hari ÷ ${trim(freq)}× sehari`,
-    result: `${roundMg(rawPerDose)} mg/kali`,
+    expression: `${fmt(roundMg(dailyDose))} mg/hari ÷ ${trim(freq)}× sehari`,
+    result: `${fmt(roundMg(rawPerDose))} mg/kali`,
   })
 
   const hasMaxSingle = maxSingle != null && isFinite(maxSingle) && maxSingle > 0
@@ -102,7 +103,7 @@ export function calculate(input: CalcInput): CalcOutput {
     cappedByMaxSingle = true
     steps.push({
       kind: 'capSingle',
-      expression: `${roundMg(rawPerDose)} mg/kali melebihi maks ${trim(maxSingle!)} mg/kali`,
+      expression: `${fmt(roundMg(rawPerDose))} mg/kali melebihi maks ${trim(maxSingle!)} mg/kali`,
       result: `${trim(maxSingle!)} mg/kali`,
     })
   }
@@ -136,8 +137,8 @@ export function calculate(input: CalcInput): CalcOutput {
     result.volume = volume
     steps.push({
       kind: 'volume',
-      expression: `${roundMg(perDose)} mg/kali ÷ ${trim(concentration)} mg/mL`,
-      result: `${volume} mL`,
+      expression: `${fmt(roundMg(perDose))} mg/kali ÷ ${trim(concentration)} mg/mL`,
+      result: `${fmt(volume)} mL`,
     })
   }
 
@@ -173,8 +174,8 @@ function round(value: number, decimals: number): number {
  *  (fentanil 0.002 mg/kg) keeps its digits instead of rounding to 0. */
 function trim(value: number): string {
   const a = Math.abs(value)
-  if (a > 0 && a < 1) return String(round(value, 3 - Math.floor(Math.log10(a))))
-  return String(round(value, 2))
+  if (a > 0 && a < 1) return fmt(round(value, 3 - Math.floor(Math.log10(a))))
+  return fmt(round(value, 2))
 }
 
 export interface FixedDoseInput {
@@ -213,7 +214,7 @@ export function calculateFixed(input: FixedDoseInput): CalcOutput {
   steps.push({
     kind: 'daily',
     expression: `${trim(doseMg)} mg/kali × ${trim(freq)}× sehari`,
-    result: `${roundMg(rawDaily)} mg/hari`,
+    result: `${fmt(roundMg(rawDaily))} mg/hari`,
   })
 
   let perDose = doseMg
@@ -225,8 +226,8 @@ export function calculateFixed(input: FixedDoseInput): CalcOutput {
     cappedByMaxDay = true
     steps.push({
       kind: 'capDay',
-      expression: `${roundMg(rawDaily)} mg/hari melebihi maks ${trim(maxDay)} mg/hari`,
-      result: `${roundMg(perDose)} mg/kali`,
+      expression: `${fmt(roundMg(rawDaily))} mg/hari melebihi maks ${trim(maxDay)} mg/hari`,
+      result: `${fmt(roundMg(perDose))} mg/kali`,
     })
   }
 
@@ -248,8 +249,8 @@ export function calculateFixed(input: FixedDoseInput): CalcOutput {
     result.volume = volume
     steps.push({
       kind: 'volume',
-      expression: `${roundMg(perDose)} mg/kali ÷ ${trim(concentration)} mg/mL`,
-      result: `${volume} mL`,
+      expression: `${fmt(roundMg(perDose))} mg/kali ÷ ${trim(concentration)} mg/mL`,
+      result: `${fmt(volume)} mL`,
     })
   }
 

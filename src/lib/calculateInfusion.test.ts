@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { fmt } from './format'
 import { calculateInfusion } from './calculateInfusion'
 
 // Dopamin 400mg/250mL = 1600 mcg/mL, 5 mcg/kg/min, 14 kg
@@ -19,9 +20,9 @@ describe('calculateInfusion — derivation', () => {
     expect(out.ratePerHr).toBe(2.63)
     expect(out.steps.map((s) => s.result)).toEqual([
       '70 mcg/mnt',
-      '2.63 mL/jam',
-      `${out.dropsMacro} tpm`,
-      `${out.dropsMicro} tpm`,
+      '2,63 mL/jam',
+      `${fmt(out.dropsMacro)} tpm`,
+      `${fmt(out.dropsMicro)} tpm`,
     ])
     // No normalisation step: the dose is already per-minute.
     expect(out.steps[0].expression).toBe('5 mcg/kg/mnt × 14 kg')
@@ -32,7 +33,7 @@ describe('calculateInfusion — derivation', () => {
     if (!out.valid) throw new Error('expected valid')
     expect(out.steps[0]).toEqual({
       expression: '20 mcg/kg/jam ÷ 60 mnt',
-      result: '0.3333 mcg/kg/mnt',
+      result: '0,3333 mcg/kg/mnt',
     })
   })
 
@@ -41,7 +42,7 @@ describe('calculateInfusion — derivation', () => {
       ...DOPAMINE, dose: 0.7, doseUnit: 'mg/kg/hr', stockConcentration: 1, stockUnit: 'mg/mL',
     })
     if (!out.valid) throw new Error('expected valid')
-    expect(out.steps[0].expression).toBe('0.7 mg/kg/jam × 1000 mcg/mg ÷ 60 mnt')
+    expect(out.steps[0].expression).toBe('0,7 mg/kg/jam × 1000 mcg/mg ÷ 60 mnt')
     // The stock concentration is converted too, and says so.
     expect(out.steps[1]).toEqual({
       expression: 'Stok 1 mg/mL × 1000 mcg/mg',
@@ -53,7 +54,7 @@ describe('calculateInfusion — derivation', () => {
     const out = calculateInfusion({ ...DOPAMINE, weight: 7.5, dose: 0.1, stockConcentration: 16 })
     if (!out.valid) throw new Error('expected valid')
     const rateStep = out.steps.find((s) => s.result.endsWith('mL/jam'))
-    expect(rateStep?.result).toBe(`${out.ratePerHr} mL/jam`)
+    expect(rateStep?.result).toBe(`${fmt(out.ratePerHr)} mL/jam`)
   })
 
   it('emits no steps for invalid input', () => {

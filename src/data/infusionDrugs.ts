@@ -96,7 +96,7 @@ export const INFUSION_PRESETS: InfusionPreset[] = [
     stockConcentration: 16, // mcg/mL (4mg in 250mL)
     stockUnit: 'mcg/mL',
     diluentVolumeDefault: 250,
-    note: '0.01–2 mcg/kg/mnt. Vasopressor pilihan pada syok septik.',
+    note: '0,01–2 mcg/kg/mnt. Vasopressor pilihan pada syok septik.',
     dilution: '4 mg dalam 250 mL',
     standalone: {
       name: 'Norepinefrin',
@@ -117,7 +117,7 @@ export const INFUSION_PRESETS: InfusionPreset[] = [
     stockConcentration: 4, // mcg/mL (1mg in 250mL)
     stockUnit: 'mcg/mL',
     diluentVolumeDefault: 250,
-    note: '0.01–1 mcg/kg/mnt. Bronkospasme berat, syok anafilaktik atau kardiogenik.',
+    note: '0,01–1 mcg/kg/mnt. Bronkospasme berat, syok anafilaktik atau kardiogenik.',
     dilution: '1 mg dalam 250 mL',
     parent: 'epinephrine',
     highAlert: true,
@@ -162,7 +162,7 @@ export const INFUSION_PRESETS: InfusionPreset[] = [
     stockConcentration: 1,   // mg/mL (250mg in 250mL)
     stockUnit: 'mg/mL',
     diluentVolumeDefault: 250,
-    note: '0.5–1 mg/kg/jam maintenance. Loading: 5–6 mg/kg bolus IV lambat. Monitor kadar.',
+    note: '0,5–1 mg/kg/jam maintenance. Loading: 5–6 mg/kg bolus IV lambat. Monitor kadar.',
     dilution: '250 mg dalam 250 mL',
     standalone: { name: 'Aminofilin', category: 'Pulmologi', group: 'Respirasi & Alergi', indications: ['asma berat', 'bronkospasme'] },
   },
@@ -176,7 +176,7 @@ export const INFUSION_PRESETS: InfusionPreset[] = [
     stockConcentration: 2000, // mcg/mL (500mg=~7mEq in 250mL → pakai mg: 2mg/mL)
     stockUnit: 'mcg/mL',
     diluentVolumeDefault: 250,
-    note: 'Maks 0.5 mEq/kg/jam (≈40mg/kg/jam). Harus diencerkan, jangan bolus. Monitor EKG.',
+    note: 'Maks 0,5 mEq/kg/jam (≈40 mg/kg/jam). Harus diencerkan, jangan bolus. Monitor EKG.',
     dilution: '500 mg (≈7 mEq) dalam 250 mL',
     parent: 'kcl-oral',
     highAlert: true,

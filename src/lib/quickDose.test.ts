@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { fmt, parseNum } from './format'
 import { LIVE_CATALOG } from '../data/catalog'
 import { quickDose, dosingSummary } from './quickDose'
 import { calculate } from './calculate'
@@ -12,7 +13,7 @@ describe('quickDose — the inline dose in the Obat list', () => {
     expect(full.valid).toBe(true)
     if (!full.valid) return
     expect(q.value).toBe(String(full.perDose)) // 175
-    expect(q.sub).toBe(`${full.volume} mL`)
+    expect(q.sub).toBe(`${fmt(full.volume)} mL`)
     expect(q.capped).toBe(false)
   })
 
@@ -25,7 +26,7 @@ describe('quickDose — the inline dose in the Obat list', () => {
     const q = quickDose(dopa.regimens[0], 20)!
     // 5 mcg/kg/min × 20 kg × 60 ÷ 1600 mcg/mL = 3.75 mL/jam
     expect(q.unit).toBe('mL/jam')
-    expect(Number(q.value)).toBeCloseTo(3.75, 1)
+    expect(parseNum(q.value)).toBeCloseTo(3.75, 1)
   })
 
   it('never produces NaN or Infinity for any live regimen at any common weight', () => {

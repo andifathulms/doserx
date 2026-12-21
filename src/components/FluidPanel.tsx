@@ -10,6 +10,7 @@ import { calculateDextrose, DextroseConcentration, DextroseResult } from '../lib
 import { isInvalidPositiveNumber } from '../lib/validateNumber'
 import { useReviewMode } from '../lib/review'
 import { PotassiumCorrection, SodiumCorrection } from './ElectrolytePanels'
+import { fmt, parseNum } from '../lib/format'
 
 type SubMode = 'rumatan' | 'dekstrosa' | 'natrium' | 'kalium'
 
@@ -63,8 +64,8 @@ function FluidRateResultCard({ result, fluidType }: { result: FluidRateResult; f
   function buildText(): string {
     return [
       `Rumatan ${fluidType}`,
-      `Kecepatan: ${result.ratePerHr} mL/jam`,
-      `Tetes: ${result.dropsMacro} tpm (makro) / ${result.dropsMicro} tpm (mikro) / ${result.dropsTransfusion} tpm (transfusi)`,
+      `Kecepatan: ${fmt(result.ratePerHr)} mL/jam`,
+      `Tetes: ${fmt(result.dropsMacro)} tpm (makro) / ${fmt(result.dropsMicro)} tpm (mikro) / ${fmt(result.dropsTransfusion)} tpm (transfusi)`,
       '— DoseRx',
     ].join('\n')
   }
@@ -87,8 +88,8 @@ function FluidRateResultCard({ result, fluidType }: { result: FluidRateResult; f
         primary={{ label: 'Kecepatan', value: result.ratePerHr, unit: 'mL/jam' }}
         secondary={{ label: 'Makro · 20 gtt/mL', value: result.dropsMacro, unit: 'tpm' }}
         facts={[
-          `Mikro ${result.dropsMicro} tpm`,
-          `Transfusi ${result.dropsTransfusion} tpm`,
+          `Mikro ${fmt(result.dropsMicro)} tpm`,
+          `Transfusi ${fmt(result.dropsTransfusion)} tpm`,
         ]}
         steps={result.steps}
       />
@@ -128,8 +129,8 @@ function DextroseResultCard({ result, concentration }: { result: DextroseResult;
   function buildText(): string {
     return [
       `Koreksi dekstrosa ${concentration}`,
-      `Dosis: ${result.doseGram} g`,
-      `Volume: ${result.volumeMl} mL`,
+      `Dosis: ${fmt(result.doseGram)} g`,
+      `Volume: ${fmt(result.volumeMl)} mL`,
       '— DoseRx',
     ].join('\n')
   }
@@ -200,7 +201,7 @@ export function FluidPanel() {
         ? null
         : calculateFluidRate({
             weight: weightKg,
-            manualRatePerKgHr: rateMode === 'manual' ? parseFloat(manualRate) : undefined,
+            manualRatePerKgHr: rateMode === 'manual' ? parseNum(manualRate) : undefined,
           }),
     [weightKg, rateMode, manualRate],
   )
@@ -211,7 +212,7 @@ export function FluidPanel() {
     () =>
       weightKg == null
         ? null
-        : calculateDextrose({ weight: weightKg, dosePerKg: parseFloat(dextroseDose), concentration }),
+        : calculateDextrose({ weight: weightKg, dosePerKg: parseNum(dextroseDose), concentration }),
     [weightKg, dextroseDose, concentration],
   )
   const dextroseResult: DextroseResult | null =
@@ -221,13 +222,13 @@ export function FluidPanel() {
   const announcement = useSettled(
     subMode === 'rumatan'
       ? rateResult
-        ? `${fluidType}: ${rateResult.ratePerHr} mililiter per jam, ` +
-          `${rateResult.dropsMacro} tetes per menit makro, ` +
-          `${rateResult.dropsMicro} tetes per menit mikro, ` +
-          `${rateResult.dropsTransfusion} tetes per menit transfusi.`
+        ? `${fluidType}: ${fmt(rateResult.ratePerHr)} mililiter per jam, ` +
+          `${fmt(rateResult.dropsMacro)} tetes per menit makro, ` +
+          `${fmt(rateResult.dropsMicro)} tetes per menit mikro, ` +
+          `${fmt(rateResult.dropsTransfusion)} tetes per menit transfusi.`
         : ''
       : dextroseResult
-        ? `${concentration}: dosis ${dextroseResult.doseGram} gram, volume ${dextroseResult.volumeMl} mililiter.`
+        ? `${concentration}: dosis ${fmt(dextroseResult.doseGram)} gram, volume ${fmt(dextroseResult.volumeMl)} mililiter.`
         : '',
   )
 
@@ -271,9 +272,8 @@ export function FluidPanel() {
                 <input
                   id="fluid-manual-rate"
                   className={`input${isInvalidPositiveNumber(manualRate) ? ' input--invalid' : ''}`}
-                  type="number"
-                  min="0"
-                  step="0.1"
+                  type="text"
+                  inputMode="decimal"
                   value={manualRate}
                   aria-invalid={isInvalidPositiveNumber(manualRate)}
                   onChange={(e) => { setManualRate(e.target.value) }}
@@ -300,9 +300,8 @@ export function FluidPanel() {
               <input
                 id="dextrose-dose"
                 className={`input${isInvalidPositiveNumber(dextroseDose) ? ' input--invalid' : ''}`}
-                type="number"
-                min="0"
-                step="0.1"
+                type="text"
+                inputMode="decimal"
                 value={dextroseDose}
                 aria-invalid={isInvalidPositiveNumber(dextroseDose)}
                 onChange={(e) => { setDextroseDose(e.target.value) }}

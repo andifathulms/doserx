@@ -8,6 +8,7 @@ import { announceResult, useSettled } from '../lib/announce'
 import { usePatient } from '../lib/patient'
 import { saveCustomDrug, generateId } from '../lib/storage'
 import { isInvalidPositiveNumber } from '../lib/validateNumber'
+import { parseNum } from '../lib/format'
 
 interface CustomPanelProps {
   onHistoryUpdated: () => void
@@ -32,23 +33,23 @@ export function CustomPanel({ onHistoryUpdated, onPresetSaved }: CustomPanelProp
     if (weightKg == null || !dosePerKg || !freq) return null
     return calculate({
       weight: weightKg,
-      dosePerKg: parseFloat(dosePerKg),
-      freq: parseFloat(freq),
-      maxDay: maxDay ? parseFloat(maxDay) : undefined,
-      concentration: concentration ? parseFloat(concentration) : undefined,
+      dosePerKg: parseNum(dosePerKg),
+      freq: parseNum(freq),
+      maxDay: maxDay ? parseNum(maxDay) : undefined,
+      concentration: concentration ? parseNum(concentration) : undefined,
     })
   }, [weightKg, dosePerKg, freq, maxDay, concentration])
   const result: CalcResult | null = outcome && outcome.valid ? outcome : null
   const error = outcome && !outcome.valid ? errorCopy(outcome.error) : null
   const announcement = useSettled(
-    result ? announceResult(drugName || 'Obat kustom', result, parseFloat(freq)) : '',
+    result ? announceResult(drugName || 'Obat kustom', result, parseNum(freq)) : '',
   )
 
   function canSavePreset(): boolean {
     return (
       drugName.trim().length > 0 &&
-      isFinite(parseFloat(dosePerKg)) && parseFloat(dosePerKg) > 0 &&
-      isFinite(parseFloat(freq)) && parseFloat(freq) > 0
+      isFinite(parseNum(dosePerKg)) && parseNum(dosePerKg) > 0 &&
+      isFinite(parseNum(freq)) && parseNum(freq) > 0
     )
   }
 
@@ -57,10 +58,10 @@ export function CustomPanel({ onHistoryUpdated, onPresetSaved }: CustomPanelProp
     saveCustomDrug({
       id: generateId(),
       name: drugName.trim(),
-      dosePerKg: parseFloat(dosePerKg),
-      freq: parseFloat(freq),
-      maxDay: maxDay ? parseFloat(maxDay) : undefined,
-      concentration: concentration ? parseFloat(concentration) : undefined,
+      dosePerKg: parseNum(dosePerKg),
+      freq: parseNum(freq),
+      maxDay: maxDay ? parseNum(maxDay) : undefined,
+      concentration: concentration ? parseNum(concentration) : undefined,
       note: presetNote.trim(),
       createdAt: Date.now(),
     })
@@ -90,10 +91,9 @@ export function CustomPanel({ onHistoryUpdated, onPresetSaved }: CustomPanelProp
           <input
             id="custom-dose"
             className={`input${isInvalidPositiveNumber(dosePerKg) ? ' input--invalid' : ''}`}
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="misal 7.5"
+            type="text"
+            inputMode="decimal"
+            placeholder="misal 7,5"
             value={dosePerKg}
             aria-invalid={isInvalidPositiveNumber(dosePerKg)}
             onChange={(e) => { setDosePerKg(e.target.value) }}
@@ -104,9 +104,8 @@ export function CustomPanel({ onHistoryUpdated, onPresetSaved }: CustomPanelProp
           <input
             id="custom-freq"
             className={`input${isInvalidPositiveNumber(freq) ? ' input--invalid' : ''}`}
-            type="number"
-            min="1"
-            step="1"
+            type="text"
+            inputMode="decimal"
             placeholder="misal 3"
             value={freq}
             aria-invalid={isInvalidPositiveNumber(freq)}
@@ -118,9 +117,8 @@ export function CustomPanel({ onHistoryUpdated, onPresetSaved }: CustomPanelProp
           <input
             id="custom-maxday"
             className={`input${isInvalidPositiveNumber(maxDay) ? ' input--invalid' : ''}`}
-            type="number"
-            min="0"
-            step="1"
+            type="text"
+            inputMode="decimal"
             placeholder="misal 2000"
             value={maxDay}
             aria-invalid={isInvalidPositiveNumber(maxDay)}
@@ -132,9 +130,8 @@ export function CustomPanel({ onHistoryUpdated, onPresetSaved }: CustomPanelProp
           <input
             id="custom-conc"
             className={`input${isInvalidPositiveNumber(concentration) ? ' input--invalid' : ''}`}
-            type="number"
-            min="0"
-            step="0.1"
+            type="text"
+            inputMode="decimal"
             placeholder="misal 50"
             value={concentration}
             aria-invalid={isInvalidPositiveNumber(concentration)}
@@ -194,9 +191,9 @@ export function CustomPanel({ onHistoryUpdated, onPresetSaved }: CustomPanelProp
           result={result}
           drugName={drugName || 'Obat kustom'}
           weight={weightKg!}
-          dosePerKg={parseFloat(dosePerKg)}
-          freq={parseFloat(freq)}
-          concentration={concentration ? parseFloat(concentration) : undefined}
+          dosePerKg={parseNum(dosePerKg)}
+          freq={parseNum(freq)}
+          concentration={concentration ? parseNum(concentration) : undefined}
           onSaved={onHistoryUpdated}
         />
       )}

@@ -1,3 +1,4 @@
+import { fmt } from './format'
 /**
  * Pediatric weight estimation from age.
  *
@@ -31,7 +32,7 @@ export function estimateWeight(ageYears: number, ageMonths: number): WeightEstim
     return {
       kg: round1(totalMonths / 2 + 4),
       formula: 'APLS (0–12 bln)',
-      expression: `(${totalMonths} bln ÷ 2) + 4`,
+      expression: `(${fmt(totalMonths)} bln ÷ 2) + 4`,
     }
   }
 
@@ -40,14 +41,14 @@ export function estimateWeight(ageYears: number, ageMonths: number): WeightEstim
     return {
       kg: round1(2 * (years + 4)),
       formula: 'APLS (1–10 th)',
-      expression: `2 × (${round1(years)} th + 4)`,
+      expression: `2 × (${fmt(round1(years))} th + 4)`,
     }
   }
   if (years < 18) {
     return {
       kg: round1(3 * years + 7),
       formula: 'Luscombe & Owens (>10 th)',
-      expression: `(3 × ${round1(years)} th) + 7`,
+      expression: `(3 × ${fmt(round1(years))} th) + 7`,
     }
   }
 

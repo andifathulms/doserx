@@ -15,6 +15,7 @@ import {
   recordRecent,
   toggleFavorite,
 } from '../lib/storage'
+import { fmt } from '../lib/format'
 
 /**
  * /obat/:id — one drug, as a destination with its own calculator.
@@ -289,7 +290,7 @@ function PrepBlock({ preset }: { preset: DrugPreset }) {
             <dd>
               {prep.reconstitute}
               {prep.concentration != null && (
-                <span className="prep__conc"> = {prep.concentration} mg/mL</span>
+                <span className="prep__conc"> = {fmt(prep.concentration)} mg/mL</span>
               )}
             </dd>
           </>

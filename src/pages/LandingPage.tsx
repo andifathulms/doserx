@@ -5,6 +5,7 @@ import { WorkedExample } from '../components/WorkedExample'
 import { Reveal } from '../components/Reveal'
 import { LANDING, LANG_PATHS, Lang } from '../content/landing'
 import { GROUP_ORDER } from '../data/categories'
+import { fmt } from '../lib/format'
 
 // The nine clinical groups, in ward order — the same colours that mark every
 // drug in the calculator and catalog. Real texture, not a decoration invented
@@ -76,7 +77,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
           <ol className="chain">
             {t.chain.map((step, i) => (
               <li key={step.label} className="chain__step">
-                <span className="chain__num" aria-hidden="true">{i + 1}</span>
+                <span className="chain__num" aria-hidden="true">{fmt(i + 1)}</span>
                 <span className="chain__label">{step.label}</span>
                 <span className="chain__detail">{step.detail}</span>
               </li>

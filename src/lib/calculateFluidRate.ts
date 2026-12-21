@@ -1,3 +1,4 @@
+import { fmt } from './format'
 /**
  * Maintenance IV fluid rate for children — the Holliday-Segar "4-2-1" rule —
  * plus its drip rate under the three set types actually stocked on a ward.
@@ -42,8 +43,8 @@ export function calculateFluidRate(input: FluidRateInput): FluidRateResult | Flu
   if (manualRatePerKgHr !== undefined) {
     ratePerHr = round2(manualRatePerKgHr * weight)
     steps.push({
-      expression: `${manualRatePerKgHr} mL/kg/jam × ${weight} kg`,
-      result: `${ratePerHr} mL/jam`,
+      expression: `${fmt(manualRatePerKgHr)} mL/kg/jam × ${fmt(weight)} kg`,
+      result: `${fmt(ratePerHr)} mL/jam`,
     })
   } else {
     // Holliday-Segar: 4 mL/kg/hr for the first 10kg, 2 mL/kg/hr for the next
@@ -53,29 +54,29 @@ export function calculateFluidRate(input: FluidRateInput): FluidRateResult | Flu
     const tier3 = Math.max(weight - 20, 0) * 1
 
     if (weight <= 10) {
-      steps.push({ expression: `${weight} kg × 4 mL/kg/jam`, result: `${round2(tier1)} mL/jam` })
+      steps.push({ expression: `${fmt(weight)} kg × 4 mL/kg/jam`, result: `${fmt(round2(tier1))} mL/jam` })
     } else if (weight <= 20) {
-      steps.push({ expression: `10 kg × 4 mL/kg/jam`, result: `${round2(tier1)} mL/jam` })
-      steps.push({ expression: `${round2(weight - 10)} kg × 2 mL/kg/jam`, result: `${round2(tier2)} mL/jam` })
+      steps.push({ expression: `10 kg × 4 mL/kg/jam`, result: `${fmt(round2(tier1))} mL/jam` })
+      steps.push({ expression: `${fmt(round2(weight - 10))} kg × 2 mL/kg/jam`, result: `${fmt(round2(tier2))} mL/jam` })
     } else {
-      steps.push({ expression: `10 kg × 4 mL/kg/jam`, result: `${round2(tier1)} mL/jam` })
-      steps.push({ expression: `10 kg × 2 mL/kg/jam`, result: `${round2(tier2)} mL/jam` })
-      steps.push({ expression: `${round2(weight - 20)} kg × 1 mL/kg/jam`, result: `${round2(tier3)} mL/jam` })
+      steps.push({ expression: `10 kg × 4 mL/kg/jam`, result: `${fmt(round2(tier1))} mL/jam` })
+      steps.push({ expression: `10 kg × 2 mL/kg/jam`, result: `${fmt(round2(tier2))} mL/jam` })
+      steps.push({ expression: `${fmt(round2(weight - 20))} kg × 1 mL/kg/jam`, result: `${fmt(round2(tier3))} mL/jam` })
     }
 
     ratePerHr = round2(tier1 + tier2 + tier3)
-    steps.push({ expression: 'Jumlah tiap tingkat (aturan 4-2-1)', result: `${ratePerHr} mL/jam` })
+    steps.push({ expression: 'Jumlah tiap tingkat (aturan 4-2-1)', result: `${fmt(ratePerHr)} mL/jam` })
   }
 
   const dropsMacro = round1((ratePerHr / 60) * 20) // makro 20 gtt/mL
   const dropsMicro = round1((ratePerHr / 60) * 60) // mikro 60 gtt/mL
   const dropsTransfusion = round1((ratePerHr / 60) * 15) // set transfusi 15 gtt/mL
 
-  steps.push({ expression: `${ratePerHr} mL/jam ÷ 60 mnt × 20 tetes/mL (makro)`, result: `${dropsMacro} tpm` })
-  steps.push({ expression: `${ratePerHr} mL/jam ÷ 60 mnt × 60 tetes/mL (mikro)`, result: `${dropsMicro} tpm` })
+  steps.push({ expression: `${fmt(ratePerHr)} mL/jam ÷ 60 mnt × 20 tetes/mL (makro)`, result: `${fmt(dropsMacro)} tpm` })
+  steps.push({ expression: `${fmt(ratePerHr)} mL/jam ÷ 60 mnt × 60 tetes/mL (mikro)`, result: `${fmt(dropsMicro)} tpm` })
   steps.push({
-    expression: `${ratePerHr} mL/jam ÷ 60 mnt × 15 tetes/mL (transfusi)`,
-    result: `${dropsTransfusion} tpm`,
+    expression: `${fmt(ratePerHr)} mL/jam ÷ 60 mnt × 15 tetes/mL (transfusi)`,
+    result: `${fmt(dropsTransfusion)} tpm`,
   })
 
   return { valid: true, ratePerHr, dropsMacro, dropsMicro, dropsTransfusion, steps }

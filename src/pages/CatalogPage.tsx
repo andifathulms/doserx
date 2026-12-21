@@ -11,6 +11,7 @@ import { quickDose, dosingSummary } from '../lib/quickDose'
 import { CustomDrugPreset, loadFavorites, loadRecents } from '../lib/storage'
 import { GroupFilter, GroupSelection, NO_GROUP } from '../components/GroupFilter'
 import { SafetyBanner } from '../components/SafetyBanner'
+import { fmt } from '../lib/format'
 
 /**
  * /obat — the one drug list. It replaces both the old Preset picker (a grid
@@ -82,7 +83,7 @@ export function CatalogPage({ customDrugs = [] }: { customDrugs?: CustomDrugPres
         <h1 className="page-title" tabIndex={-1}>Obat</h1>
         <p className="page-lede">
           {weightKg != null
-            ? `Dosis lazim per kali untuk ${weightKg} kg. Buka obat untuk rute lain dan cara hitungnya.`
+            ? `Dosis lazim per kali untuk ${fmt(weightKg)} kg. Buka obat untuk rute lain dan cara hitungnya.`
             : 'Isi berat pasien di atas — dosis tiap obat langsung muncul di daftar.'}
         </p>
       </div>
@@ -140,7 +141,7 @@ export function CatalogPage({ customDrugs = [] }: { customDrugs?: CustomDrugPres
                   <span className="drug-row__main">
                     <span className="drug-row__name">{c.name}</span>
                     <span className="drug-row__meta">
-                      {c.dosePerKg} mg/kg/hari · {c.freq}×/hari · kustom
+                      {fmt(c.dosePerKg)} mg/kg/hari · {fmt(c.freq)}×/hari · kustom
                     </span>
                   </span>
                 </Link>
@@ -153,7 +154,7 @@ export function CatalogPage({ customDrugs = [] }: { customDrugs?: CustomDrugPres
       {searching ? (
         <section className="drug-section" aria-labelledby="shelf-results">
           <h2 className="drug-section__title" id="shelf-results">
-            {results.length === 0 ? `Tidak ada hasil untuk “${query}”` : `Hasil (${results.length})`}
+            {results.length === 0 ? `Tidak ada hasil untuk “${query}”` : `Hasil (${fmt(results.length)})`}
           </h2>
           {results.length > 0 && <ul className="drug-list">{results.map(row)}</ul>}
         </section>
@@ -162,7 +163,7 @@ export function CatalogPage({ customDrugs = [] }: { customDrugs?: CustomDrugPres
           <section key={group} className="drug-section" aria-labelledby={`g-${slug(group)}`}>
             <h2 className="drug-section__title" id={`g-${slug(group)}`} data-group={group}>
               <span className="drug-section__dot" aria-hidden="true" />
-              {group} <span className="drug-section__count">{list.length}</span>
+              {group} <span className="drug-section__count">{fmt(list.length)}</span>
             </h2>
             <ul className="drug-list">{list.map(row)}</ul>
           </section>

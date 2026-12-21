@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CalcResult } from './calculate'
+import { fmt } from './format'
 
 /**
  * Screen-reader summary of a calculation.
@@ -15,9 +16,9 @@ export function announceResult(
   result: CalcResult,
   freq: number,
 ): string {
-  const parts = [`${drugName}: ${result.perDose} miligram per kali, ${freq} kali sehari`]
-  if (result.volume != null) parts.push(`${result.volume} mililiter per kali`)
-  parts.push(`total ${result.dailyDose} miligram per hari`)
+  const parts = [`${drugName}: ${fmt(result.perDose)} miligram per kali, ${fmt(freq)} kali sehari`]
+  if (result.volume != null) parts.push(`${fmt(result.volume)} mililiter per kali`)
+  parts.push(`total ${fmt(result.dailyDose)} miligram per hari`)
   if (result.cappedByMaxDay) parts.push('dosis harian dibatasi ke maksimum')
   if (result.cappedByMaxSingle) parts.push('dosis per kali dibatasi ke maksimum')
   return `${parts.join(', ')}.`
