@@ -1386,7 +1386,10 @@ body {
 :root[data-theme="dark"] .theme-toggle__icon--light { display: none; }
 :root[data-theme="dark"] .theme-toggle__icon--dark { display: block; }
 
-/* ── Safety disclaimer — kept visible near where the dose decision happens ──── */
+/* ── Safety disclaimer — kept visible near where the dose decision happens ────
+   An info note, not a caution: amber means "this number was capped or
+   estimated", and a disclaimer on every screen would wear that meaning out.
+   Visible, never a tooltip, never dismissible. ─────────────────────────── */
 .safety-banner {
   display: flex;
   align-items: flex-start;
@@ -1395,12 +1398,11 @@ body {
      disclaimer butting straight into the panel below it on all four tabs. */
   margin: var(--sp-3) 0 var(--sp-5);
   padding: var(--sp-3) var(--sp-4);
-  background: var(--c-warn-bg);
-  border: 1px solid var(--c-warn-bdr);
+  background: var(--c-info-bg);
   border-radius: var(--r);
   font-size: var(--fs-base);
   line-height: var(--lh-snug);
-  color: var(--c-text-2);
+  color: var(--c-text);
   text-wrap: pretty;
 }
 
@@ -1411,7 +1413,7 @@ body {
   width: 1.2em;
   height: 1.2em;
   margin-top: .15em;
-  color: var(--c-warn);
+  color: var(--c-info);
 }
 
 .safety-banner strong { color: var(--c-text); font-weight: 700; }
@@ -1733,63 +1735,50 @@ body {
   gap: var(--sp-2);
 }
 
-/* ── Drug card — category color system ────────────────────────────────────── */
+/* ── Drug card — the Racik picker ─────────────────────────────────────────────
+   Bordered tiles, no group colour. Selected = gentian-soft with a gentian
+   border and a check: selection, not a status. */
 .drug-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 3px;
-  padding: var(--sp-3) var(--sp-3);
+  min-height: 64px;
+  padding: var(--sp-3);
   background: var(--c-surface);
   border: 1.5px solid var(--c-border);
-  border-left: 3px solid var(--_grp, var(--c-border-mid));
   border-radius: var(--r-sm);
   text-align: left;
-  transition: transform .12s, box-shadow .12s, border-color .12s, background .12s;
-  box-shadow: var(--sh-xs);
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
 }
-
-/* Tint derived from the accent — one source, works in light & dark */
-.drug-card { --_grp-bg: color-mix(in srgb, var(--_grp, var(--c-primary)) 9%, var(--c-surface)); }
 
 @media (hover: hover) {
-  .drug-card:hover {
-    transform: translateY(-1px);
-    border-color: var(--_grp, var(--c-primary));
-    background: var(--_grp-bg);
-    box-shadow: var(--sh-sm);
-  }
+  .drug-card:hover { border-color: var(--c-border-mid); background: var(--c-surface-2); }
 }
 
-/* The app's primary control had no visible keyboard focus at all — the ring
-   token already existed, the 92-card grid just never used it. */
-.drug-card:focus-visible {
-  border-color: var(--_grp, var(--c-primary));
-}
+.drug-card:focus-visible { border-color: var(--c-primary); }
 
-/* Selected ≠ hover: 2px border + accent ring make it unmistakable at a glance */
-.drug-card--selected {
-  background: var(--_grp-bg);
-  border-color: var(--_grp, var(--c-primary));
-  border-width: 2px;
-  padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2);            /* compensate for the +0.5px border */
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--_grp, var(--c-primary)) 35%, transparent);
+.drug-card--selected,
+.drug-card--selected:hover {
+  background: var(--c-primary-bg);
+  border-color: var(--c-primary);
 }
 
 /* At 320px the grid is two 140px columns; minus the card padding and the
-   38px star lane, a name has ~92px. Long catalog names (Kotrimoksazol,
-   Metilprednisolon) overflowed rather than breaking. */
+   38px star lane, a name has ~92px — so long names hyphenate rather than
+   breaking mid-syllable. */
 .drug-card__name {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
   font-size: var(--fs-base);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--c-text);
   line-height: 1.25;
 }
 
 .drug-card__route {
-  font-size: var(--fs-3xs);
-  color: var(--c-text-3);
+  font-size: var(--fs-xs);
+  color: var(--c-text-2);
   font-weight: 500;
 }
 
@@ -1799,7 +1788,7 @@ body {
   gap: 2px;
   font-size: var(--fs-3xs);
   font-weight: 700;
-  color: var(--_grp, var(--c-primary));
+  color: var(--c-primary-dark);
   margin-top: 2px;
 }
 
@@ -4483,9 +4472,9 @@ a.review-item__name { color: var(--c-primary); }
 }
 .pack-tab:hover { border-color: var(--c-border-mid); }
 .pack-tab--on {
-  color: var(--c-error);
-  background: var(--c-error-bg);
-  border-color: color-mix(in srgb, var(--c-error) 45%, transparent);
+  color: var(--c-primary-dark);
+  background: var(--c-primary-bg);
+  border-color: var(--c-primary);
 }
 
 .pack-pending-note {
@@ -4514,8 +4503,8 @@ a.review-item__name { color: var(--c-primary); }
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   font-weight: 700;
-  color: var(--c-error);
-  background: var(--c-error-bg);
+  color: var(--c-text);
+  background: var(--c-surface-2);
   border-radius: var(--r-xs);
 }
 
@@ -4595,8 +4584,8 @@ a.review-item__name { color: var(--c-primary); }
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-xl);
-  font-weight: 800;
-  letter-spacing: -.02em;
+  font-weight: 700;
+  letter-spacing: -.01em;
   white-space: nowrap;
 }
 
@@ -4607,7 +4596,7 @@ a.review-item__name { color: var(--c-primary); }
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-xs);
   font-weight: 700;
-  color: var(--c-primary);
+  color: var(--c-text-2);
 }
 
 /* ── Stopwatch (Kejang) ───────────────────────────────────────────────────── */
