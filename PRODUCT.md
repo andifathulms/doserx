@@ -22,7 +22,7 @@ Indonesian clinical context is the core differentiator — a generic mg/kg calcu
 
 - Used at the bedside on a phone under time pressure, and at a desk on larger screens — one-handed mobile usability matters as much as desktop comfort.
 - Deployed as an installable, offline-capable PWA (GitHub Pages via CI) — must work fully offline once loaded, no required network calls for core calculation.
-- Navigation by clinical task: Obat (one drug list with doses inline, drug pages with per-route regimens), Darurat (RSI, resusitasi, kejang, anafilaksis packs), Puyer, Cairan (rumatan, dekstrosa, and Na/K correction), Riwayat. A patient bar holds the weight and Anak/Dewasa for every tool.
+- Navigation by clinical task: Obat (one drug list with doses inline, drug pages with per-route regimens; on desktop the list stays beside the open drug), Darurat (RSI, resusitasi, kejang, anafilaksis packs), Racik (puyer), Cairan (rumatan, dekstrosa, Na/K correction, and the drip list). Riwayat lives in the header on phones and at the foot of the desktop rail. A patient bar holds the weight and Anak/Dewasa for every tool. The landing at / is a separate front door; the installed PWA opens into /obat.
 - Drug catalog organized into nine clinical groups (Kardiovaskular, Respirasi & Alergi, Neurologi, Analgetik, Cairan & Elektrolit, Gastrointestinal, Anti-infeksi, Anestesi & Intubasi, Lain-lain & Nutrisi), each drug holding one or more regimens (route, indication, population); searchable by name, brand/alias, indication and route; recents and favorites surface at the top.
 
 ## Capabilities and Constraints
@@ -40,7 +40,8 @@ Indonesian clinical context is the core differentiator — a generic mg/kg calcu
 ## Brand Commitments
 
 - Name: DoseRx.
-- The "Ward Day / Ward Night" system (clinic teal, ink answer panel, Plus Jakarta Sans + JetBrains Mono, manual dark mode) is the incumbent visual authority — see DESIGN.md.
+- The v3 "calibrated instrument" system (gentian violet as the one action colour, a dark readout panel in both themes, Atkinson Hyperlegible Next + Mono, Source Serif 4 on the landing only, no category colours, manual dark mode) is the visual authority — see DESIGN.md. It replaced "Ward Day / Ward Night" in December 2026.
+- Numbers are written the Indonesian way: decimal comma (2,5 mL), never digit grouping in a computed dose — every displayed number goes through `fmt()` in src/lib/format.ts.
 - Indonesian-language UI copy for drug/category names and clinical terminology (e.g. "Puyer", "Kustom", "Infus", "Sediaan", "Detail Obat") is an established convention, not a translation gap.
 
 ## Evidence on Hand

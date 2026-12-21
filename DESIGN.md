@@ -1,247 +1,173 @@
 ---
 name: DoseRx
-description: A weight-based medication dose calculator for bedside use, dressed as a clinical instrument
+description: A weight-based dose calculator for bedside use, designed as a calibrated clinical instrument (v3)
 colors:
-  ward-50: "#f2f5f4"
-  ward-100: "#e9eeec"
-  ward-200: "#dbe3e0"
-  ward-400: "#7f8f8b"
-  ward-500: "#56655f"
-  ward-600: "#3b4a47"
-  ward-700: "#1f3140"
-  ward-900: "#0f1e2a"
-  ward-faint: "#9aa8a4"
-  primary: "#0a7066"
-  primary-bg: "#dcf1ed"
-  primary-border: "#a3d9cf"
-  primary-dark: "#075a52"
-  mint: "#7fe8d2"
-  accent-clay: "#83562d"
-  accent-clay-bg: "#f6ebdf"
-  warn: "#8a5500"
-  warn-bg: "#fff1d9"
-  error: "#a92c22"
-  error-bg: "#fde9e6"
-  success: "#256a3b"
-  success-bg: "#e3f3e8"
+  bg: "#f6f6f3"
+  surface: "#ffffff"
+  surface-sunken: "#edede8"
+  line: "#dcddd7"
+  line-strong: "#8a8f98"
+  ink: "#141a22"
+  ink-muted: "#4f5866"
+  ink-faint: "#646c79"
+  gentian: "#4b36c4"
+  on-gentian: "#ffffff"
+  gentian-soft: "#ece9fb"
+  gentian-ink: "#3a2a9e"
+  readout: "#141a22"
+  readout-ink: "#ffffff"
+  readout-muted: "#aeb6c2"
+  readout-accent: "#b9aeff"
+  readout-ok: "#6fd39c"
+  readout-caution: "#f5b84f"
+  readout-danger: "#ff9a90"
+  ok: "#17703f"
+  ok-soft: "#e4f3ea"
+  caution: "#8a5300"
+  caution-soft: "#fff1d2"
+  danger: "#b3261e"
+  danger-soft: "#fce7e5"
+  info: "#1e5bb5"
+  info-soft: "#e6eefa"
+  accent-clay: "#7a4f27"
+  accent-clay-bg: "#f5ece2"
+colors-dark:
+  bg: "#0d1015"
+  surface: "#151a21"
+  surface-sunken: "#0a0c10"
+  line: "#262d37"
+  line-strong: "#5e6877"
+  ink: "#e9edf2"
+  ink-muted: "#a3adba"
+  ink-faint: "#8b95a3"
+  gentian: "#a497ff"
+  on-gentian: "#140e38"
+  gentian-soft: "#221c48"
+  gentian-ink: "#cbc3ff"
+  readout: "#1e2532"
+  ok: "#5cc48b"
+  caution: "#f0b04a"
+  danger: "#ff8a80"
+  info: "#83b2ff"
 typography:
-  display:
-    fontFamily: "'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif"
-    fontSize: "2.375rem"
-    fontWeight: 800
-    lineHeight: 1.15
-    letterSpacing: "-0.035em"
-  body:
-    fontFamily: "'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.55
-  label:
-    fontFamily: "'Plus Jakarta Sans Variable', system-ui, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 800
-    lineHeight: 1.15
-    letterSpacing: "0.1em"
-  numeral:
-    fontFamily: "'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Code', monospace"
-    fontSize: "3rem"
-    fontWeight: 800
-    lineHeight: 1.05
-    letterSpacing: "-0.045em"
+  sans: "'Atkinson Hyperlegible Next Variable', -apple-system, 'Segoe UI', system-ui, sans-serif"
+  mono: "'Atkinson Hyperlegible Mono Variable', ui-monospace, 'SF Mono', monospace"
+  serif: "'Source Serif 4 Variable', Georgia, serif"
+  body: { family: sans, size: "17px", lineHeight: 1.55 }
+  floor: "13px"
+  readout: { family: mono, size: "56px", weight: 700 }
+  volume: { family: mono, size: "34px", weight: 700 }
+  display: { family: serif, size: "clamp(36px, 7vw, 56px)", weight: 600 }
 rounded:
-  xs: "6px"
-  sm: "10px"
+  xs: "4px"
+  sm: "8px"
   md: "12px"
-  lg: "16px"
   xl: "20px"
   full: "9999px"
-spacing:
-  1: "4px"
-  2: "8px"
-  3: "12px"
-  4: "16px"
-  5: "20px"
-  6: "24px"
-  8: "32px"
-  10: "40px"
-  12: "48px"
-components:
-  button-primary:
-    backgroundColor: "{colors.ward-900}"
-    textColor: "#ffffff"
-    rounded: "{rounded.sm}"
-    padding: "12px 16px"
-  answer-panel:
-    backgroundColor: "{colors.ward-900}"
-    textColor: "#e8f0ee"
-    numeralColor: "{colors.mint}"
-    rounded: "{rounded.xl}"
-    padding: "16px"
-  result-card:
-    backgroundColor: "#ffffff"
-    textColor: "{colors.ward-900}"
-    rounded: "{rounded.xl}"
-    padding: "20px 16px 16px"
+spacing: [4, 8, 12, 16, 20, 24, 32, 40, 48, 64]
+targets:
+  min: "48px"
+  primary: "56px"
 ---
 
-# Design System: DoseRx
+# Design System: DoseRx v3 — "a calibrated instrument"
 
 ## Overview
 
-**Creative North Star: "The Clinical Instrument"**
+In a dose calculator, design is a safety mechanism. Every screen exists to let a tired clinician read the right number, in the right unit, and trust it, within about three seconds. DoseRx should feel like good clinical equipment: quiet, precise and legible. It is never decorative.
 
-DoseRx should feel like a well-made medical instrument — a good infusion pump, a modern bedside monitor — not a reference book and not a SaaS dashboard. Calm, cool, faintly green neutrals carry the structure; one teal means "you can operate this"; and the answer to every calculation sits in one dark readout panel with mint digits, the only dark object on a light screen. The system is built for a doctor's hand at 2am and a 3-second glance: every choice trades decoration for scan speed, and every number a clinician reads under pressure is set in a monospace face whose confusable glyphs (0/O, 1/l/I, 5/S) are unmistakable.
+This replaced the v2 "Ward Day / Ward Night" system (clinic teal, Plus Jakarta Sans, JetBrains Mono, nine category colours) in December 2026. The research behind each choice is in the design-system artifact ("DoseRx — Design System v3"). The tokens live in `src/index.css`; `npm run contrast` checks every pair below.
 
-This replaces the earlier "Bedside Notebook" direction (warm paper, serif titles, one blue). The engine, the safety rules and the accessibility discipline carried over unchanged; the visual layer and the structure did not.
+Four words: **legible · calm · traceable · fast**.
 
-**Key characteristics:**
-- Cool ward neutrals (green-leaning, never a flat mid-grey) as the structural palette
-- Teal for everything operable (links, focus, selection, active nav); ink for primary buttons
-- One answer panel per result: ink background, mint dose digits, working shown inside it
-- Two type families: Plus Jakarta Sans for reading and operating, JetBrains Mono + tabular-nums for every clinician-read number
-- Soft, capped radii (6–20px); pills for chips, route choices and segmented controls
-- Near-zero motion on task screens; numbers never animate
+### Principles
+
+1. **The number is the interface.** One answer per screen, in `--font-mono` on the dark readout slab. Everything else is smaller and quieter.
+2. **Colour is a signal, never decoration.** Gentian means "you can act here". `ok`, `caution`, `danger` and `info` each mean one clinical state. There are no category colours.
+3. **Never colour alone.** Every state carries a word and an icon shape as well as its colour.
+4. **Show the working.** Every dose traces back through the engine's `steps[]`; the UI never recomputes anything.
+5. **Thumb first, weight first.** The weight is entered once in the patient bar. Primary actions are 56px and sit in the bottom of the screen on phones.
+6. **Calm by default, loud when it matters.** No motion for its own sake, and the dose never animates. `danger` is rare, so it keeps its force.
 
 ## Colors
 
-### Operating colour
-- **Clinic Teal** (`#0a7066`, bg `#dcf1ed`, border `#a3d9cf`; dark theme `#4fd1bf`): links, focus ring, selected states, active navigation, the patient bar's controls. Never used for a dose value and never for a drug group.
+Two themes from one token set: **Ward** (light, default) and **Night shift** (dark, a manual and persisted toggle, never OS-following). Component rules read the semantic aliases (`--c-text`, `--c-primary`, `--c-warn`, …), which point at the tokens above.
 
-### Ink
-- **Ink** (`#0f1e2a`): primary text, the primary button fill, and the answer panel's background. In dark mode the button inverts (`--c-ink` becomes near-white with ink text) while the answer panel moves to a teal-black (`#0f2b2c`) so it still reads as the one distinct object.
+| Role | Tokens | Rule |
+|---|---|---|
+| Ground | `bg`, `surface`, `surface-sunken` | Paper-like in light, blue-black in dark. Never pure white on pure black. |
+| Text | `ink`, `ink-muted`, `ink-faint` | Doses are always `ink` or `readout-ink`. `ink-faint` never carries a number someone acts on. `--c-text-faint` is for placeholders and decoration only. |
+| Lines | `line`, `line-strong` | `line` for dividers; every control border is `line-strong` (3:1). |
+| Brand / action | `gentian`, `on-gentian`, `gentian-soft`, `gentian-ink` | One primary action per view, plus links, the selected tab and the focus ring. Selection (chips, the open drug) is `gentian-soft` with `gentian-ink`. |
+| The answer | `readout`, `readout-ink`, `readout-muted`, `readout-*` | The dark slab in both themes. Signals on it use the `readout-` variants, because gentian fails there. |
+| Signals | `ok`, `caution`, `danger`, `info` and their `-soft` grounds | One meaning each (below). |
+| Solid preparation | `accent-clay` | Tells a tablet/powder line apart from a liquid one. This is the only second accent. |
 
-### Readout
-- **Readout Mint** (`#7fe8d2`): the dose digits inside the answer panel, and nothing else. ~12:1 on ink.
+**Why gentian violet?** Clinical screens already use red, amber, green and blue for state. A violet brand sits outside all four, so it can never be read as a status.
 
-### Neutral (ward scale)
-- **Ward 50** (`#f2f5f4`): canvas. **Surface** `#ffffff`.
-- **Ward 100** (`#e9eeec`): secondary surface, tracks.
-- **Ward 200** (`#dbe3e0`): decorative hairlines only — never a load-bearing boundary.
-- **Ward 400** (`#7f8f8b`): the UI-component boundary tier — meets 3:1.
-- **Ward 500 / 600** (`#56655f` / `#3b4a47`): tertiary and secondary text.
-- **Ward faint** (`#9aa8a4`): decorative/placeholder only.
-
-### Secondary accent
-- **Clay** (`#83562d`, bg `#f6ebdf`): marks a solid preparation (tablet, powder) apart from a liquid dose on the same screen. A clinical distinction, not decoration.
-
-### Signal (warn / error / success)
-- **Amber** (`#8a5500` on `#fff1d9`): caps triggered, warnings, the safety disclaimer.
-- **Red** (`#a92c22` on `#fde9e6`): validation errors and the Darurat (emergency) section.
-- **Green** (`#256a3b` on `#e3f3e8`): the "inside the published range" band zone only — never a verdict.
-
-### Clinical groups (catalog)
-Nine hues, one per clinical group, spaced around the wheel so they can be learned (the old 17-category map could not be): Kardiovaskular crimson `#a8304f`, Respirasi & Alergi sky `#246f9e`, Neurologi violet `#6c43ad`, Analgetik orange `#a3521b`, Cairan & Elektrolit blue-indigo `#3a52bb`, Gastrointestinal mustard `#7a6200`, Anti-infeksi green `#2b7431`, Anestesi & Intubasi plum `#8a3886`, Lain-lain & Nutrisi slate `#566267` — each with a lifted dark-theme pair. Teal is deliberately absent (it means "operate"). `src/data/groupColors.ts` is the typed source; `groupColors.test.ts` fails if `index.css`'s `[data-group]` rules drift from it, and the contrast script checks all 18 values. Colour always sits beside the group's name (chip label, section heading, drug page tag).
-
-### Named rules
-**The Four Signals Rule.** Outside the drug-group map, the palette carries teal, amber, red and green plus clay. A new UI state does not get a new colour; it is expressed with an existing signal, weight, or icon.
-
-**The Tint-Not-Fill Rule.** Group and signal colours are applied as a tinted background with coloured text or border, never a saturated fill with white text. The two deliberate exceptions are the ink primary button and the ink answer panel — the two things on screen that must win.
-
-**The Colour-Only-Encoding Rule.** No meaning is carried by colour alone; every coloured state also carries a label, an icon, or a position. The band's zones each carry a legend word; group accents always sit next to the group name; signal states pair a tint with an icon or wording.
-
-All pairs are computed by `npm run contrast` (`scripts/contrast-check.mjs`) against both `--c-bg` and `--c-surface`, in both themes — including the ink button and the answer panel's three text tiers.
+**Signal meanings (fixed):**
+- `ok`: within the published mg/kg range, or clinician-verified.
+- `caution`: capped by a maximum, weight estimated from age, or a draft regimen.
+- `danger`: blocking only (implausible input, a regimen that does not apply to this patient, high-alert flags).
+- `info`: neutral clinical notes, preparation steps, sources, and **the safety disclaimer**. The disclaimer is info, not caution: amber would wear out if it appeared on every screen.
 
 ## Typography
 
-**UI and display:** `'Plus Jakarta Sans Variable'`, falling back to the system sans.
-**Numerals:** `'JetBrains Mono Variable'`, falling back to `ui-monospace` — always with `font-variant-numeric: tabular-nums`.
+| Family | Token | Job |
+|---|---|---|
+| Atkinson Hyperlegible Next | `--font-sans` | Every word a person reads or operates. Drawn by the Braille Institute so I/l/1, O/0 and rn/m are distinct. |
+| Atkinson Hyperlegible Mono | `--font-mono` | Every number a clinician acts on: doses, volumes, weights, rates, the trail. Numbers are also typed in it. |
+| Source Serif 4 | `--font-serif` | Landing and About headlines only. Never inside the calculator. |
 
-Both are self-hosted latin-only variable woff2 files (`src/fonts.css`, ~68 kB together) and precached by the service worker, so the app renders fully offline after its first load. On a cold first load with no network, the system stacks stand in (`font-display: swap`). Plus Jakarta Sans was designed in Jakarta by Tokotype, which suits an app built for Indonesian practice.
+All three are self-hosted (latin subset) and precached, so the app works offline. Body text is 17px and nothing is smaller than 13px (`--fs-3xs`). Units sit beside their number in the sans face, smaller and muted.
 
-### Hierarchy
-- **Page title** (800, 38px / 28px on phones, −0.035em): each route's `<h1>`.
-- **Drug name** (800, 24px, −0.03em): the result card heading and drug pages.
-- **Body** (400, 16px, 1.55): all prose, labels, buttons, inputs — the floor for anything read as language.
-- **Label** (800, 12px, 0.1em, uppercase): eyebrows, readout labels.
-- **Dose readout** (mono 800, 48px, −0.045em, mint): the primary value in the answer panel — the largest element on any working screen.
-- **Secondary readout** (mono 800, 28px): the volume or drip rate beside it.
-- **Derivation line** (mono 400, 14px floor, wraps rather than shrinks): the always-visible chain inside the answer panel, e.g. `14 kg × 50 mg/kg/hari = 700 mg/hari ÷ 4× sehari = 175 mg/kali ÷ 24 mg/mL = 7.29 mL`. Every operand comes from a step the engine computed.
+### Numbers (safety-critical)
 
-### Named rules
-**The Read-vs-Non-Read Rule.** Anything a person reads (prose, values, controls, drug names) sits at 16px or larger. Sub-16px sizes are for non-prose only: uppercase eyebrows, unit suffixes, badges, chips.
+All display goes through `fmt()` and all input through `parseNum()` (`src/lib/format.ts`).
 
-**The Two-Family Rule.** Sans for reading and operating, mono for measuring. A number a clinician will act on is never set in the sans.
+| Rule | Do | Don't |
+|---|---|---|
+| Decimal comma | `2,5 mL` | `2.5 mL` |
+| Leading zero | `0,5 mg` | `,5 mg` |
+| No trailing zero | `5 mg` | `5,0 mg` |
+| No digit grouping in a computed dose | `1000 mg` | `1.000 mg` |
+| Space before the unit | `20 mg` | `20mg` |
+| Safe units | `mcg`, `unit`, `mL` | `µg`, `U`, `cc` |
+| Never unvalidated | `—` with a reason | `NaN`, `Infinity`, `187,49999` |
+
+Rounding lives in the engines, never in `fmt()`. Package labels in the catalog keep their printed thousands ("100.000 IU"): with a comma decimal everywhere, a dot can only mean thousands.
 
 ## Layout
 
-### Structure
-Navigation is by clinical task, not calculation type: **Obat · Darurat · Puyer · Cairan · Riwayat** (bottom bar with icons on phones, header links on desktop; Beranda via the wordmark, Tentang as a quiet header link). A **patient bar** (weight + Anak/Dewasa) is pinned inside the sticky header on every tool screen; every calculator reads it. Picking a drug is one list (/obat) whose rows show the dose for the current weight; a drug page opens on the answer and chooses the regimen with route chips. /hitung/custom and /hitung/infus live under Obat; /tinjau (review mode) is linked from Tentang only.
+- 4px grid. The phone gutter is 16px and the tablet gutter 24px.
+- **Phone (< 720px):** header (brand, history, About, theme) → sticky patient bar → content → a bottom bar with four tasks (Obat, Darurat, Racik, Cairan).
+- **Tablet (720–1099px):** the tasks move inline into the header.
+- **Desktop (≥ 1100px):** a fixed 88px left rail (brand, tasks, Riwayat at the foot), with the page left-aligned beside it. On `/obat` and `/obat/:id` the **workspace** keeps the drug list in a sticky column beside the open drug.
+- Reading pages are 880px wide; the workspace and the landing are 1200px.
+- The landing (`/`, `/en`) has its own shell: no rail, no bottom bar, no patient bar.
 
-Content-first, capped at an `880px` column with `20px` gutters (`16px` on phones), on a 4px spacing scale. Primary breakpoint `560px` (bottom navigation appears, grids collapse). Every page is guarded against horizontal overflow — `.app` carries `width: 100%; min-width: 0` and `styles.test.ts` fails if either is removed. Interactive targets hold a `24px` floor; the controls a hand aims at one-handed (patient-bar steppers, route chips, bottom navigation, primary buttons) hold `44px` (`--target`).
+## Elevation & shape
 
-## Elevation & Depth
-
-Shadows are soft and ink-tinted, used to lift only what needs lifting: the result card (`--sh-md`), the answer panel inside it (`--sh`), and hover states. Most surfaces separate with a 1px border first (**Border-Before-Shadow**).
-
-Dark mode ("Ward Night") is a designed palette, not an inversion, behind a manual persisted toggle — never OS-following — applied before first paint by an inline script. The drug-group accents have their own dark overrides, verified separately by the contrast script.
-
-## Shapes
-
-Radii: `6px` (xs — chips inside panels, weight tag), `10px` (sm — buttons, inputs), `12px` (md — cards, banners), `16px` (lg), `20px` (xl — the result card and answer panel, the destination of every flow). Full pills for filter chips, route choices, fact chips and segmented controls.
+Borders before shadows. Cards are bordered surfaces; only floating layers (the hero demo, the sticky bars) get `--sh-md`. Radii: 4 (tags), 8 (controls), 12 (cards, readout), 20 (sheets, landing panels), and pill for chips and the Anak/Dewasa switch only. No coloured edge stripes on cards.
 
 ## Components
 
-### Answer panel (signature component)
-`src/components/AnswerPanel.tsx`, used by every calculator mode. Ink background, `20px` radius. One **primary readout** (label, mint mono value at 48px, unit, sub-line) and an optional **secondary readout** aligned right (usually the volume). **Fact chips** carry context — the published range, the daily total, other drip rates. The **derivation line** sits inside the panel beneath a hairline, always visible.
-- One hero number. A published range is a chip, never the hero value.
-- A value that cannot be computed shows a dashed `—` with its reason (e.g. "isi konsentrasi stok"), never an omitted tile.
-- A capped dose carries a `maks` tag on its label; the full cap explanation sits above the panel.
-- Nothing inside it animates.
+- **Answer panel (DoseReadout):** the dark slab. The dose is 56px mono with its unit muted; the volume is beside it. A capped dose gets a 2px `readout-caution` ring and "Dibatasi ke dosis maksimum" with a triangle icon. Nothing claims "in range" for an uncapped dose (that is the band's job). Facts are mono chips, and the trail sits below a hairline.
+- **Patient bar:** one 64px row with weight (mono), steppers from 480px, and the Anak/Dewasa pill. Its trailing button is "Usia?" when empty and clear when filled. An estimated weight gets a dashed caution border and an "Estimasi" tag.
+- **Drug row:** name in bold sans, routes as plain text, dose in mono on the right with a muted volume under it, and a caution "maks" tag when capped. The open drug in the workspace gets `gentian-soft` and a 3px gentian inset.
+- **Tags:** 13px, a tinted ground and coloured word, one tone per meaning (`tag--cap`, `tag--alert`, `tag--ok`, `tag--draft` outline).
+- **Dose position band:** zones on `ok-soft` (outlined), `caution-soft` and `danger-soft`, with an ink marker. Its domain depends only on the drug. It supplements the numbers and never replaces them.
+- **Buttons:** primary is gentian, 56px, at most one per view. Secondary is outlined; ghost is gentian text. Disabled buttons stay legible.
+- **Inputs:** 48px with 3:1 borders; numeric fields are `type="text" inputmode="decimal"` in mono.
+- **Safety disclaimer:** an info note, visible on every dose surface and directly under the landing hero. Never a tooltip, never dismissible.
+- **Print sheet (puyer):** self-contained literal inks matching `--ink`, `--ink-muted` and `--ink-faint`.
 
-### Patient bar
-The one weight field. Inside the sticky header on tool screens: a mono 24px weight input with a clear button (next patient in one tap), 44px −/+ steppers (0.5 kg under 10 kg, 1 kg above), an Anak/Dewasa segmented radio, and the age estimator behind "Dari usia?". The weight is session-scoped and expires after an hour; Anak/Dewasa persists. Every result screen without a weight shows a dashed **weight prompt** that focuses this field — never a second weight input.
+## Motion
 
-### Drug row (Obat list)
-One row per drug in a single bordered list: a 4px group-colour bar, the name (with HIGH-ALERT / DRAF tags), mono route pills, and on the right the dose per kali for the current weight (mono 18px, 800) with the volume in teal below — or the published mg/kg range when no weight is set. A capped dose carries a `MAKS` tag. Rows are links to the drug page. The last row of every list/search is a dashed "+ Hitung obat lain (kustom)".
-
-### Route chips
-Radio chips, one per regimen, on the drug page: routes in mono (IV / IM / Oral / Infus…), a qualifier line below (indication, population when a drug has both child and adult regimens, "draf"). Selected = teal tint + teal border. They follow Anak/Dewasa until the doctor picks one.
-
-### Notices and tags
-Short uppercase tags ride next to a name: HIGH-ALERT (red outline), DARURAT (red tint), DRAF (amber tint), MAKS (amber tint). Regimen notices sit above the answer: draft (amber, with its source), high-alert (red tint, "cek ganda"), and Anak/Dewasa mismatch (neutral).
-
-### Darurat packs
-Sheets per situation (Intubasi, Resusitasi, Kejang, Anafilaksis), red as the section's accent. Each row: name, route pill and the rule it came from ("20 mg/kg (maks 1500 mg)"); on the right the **volume to draw up** as the big mono number, the mg below. Kejang adds time markers per phase and a stopwatch that turns into the answer-panel ink when running. A draft row keeps its place but shows "menunggu verifikasi" and no number — not the result, not the rule — outside review mode.
-
-### Titration table
-Under every drip result: the published dose range in 5–7 rounded steps → mL/jam and micro drops, mono, right-aligned, the row matching the current dose tinted teal.
-
-### Buttons
-- **Primary:** ink fill, `--c-on-ink` text, full width, `44px` minimum height, `700` weight.
-- **Secondary:** surface with teal text and border; hover fills with the teal tint.
-- **Ghost:** transparent, secondary text, hairline border.
-
-### DosePositionBand
-A horizontal readout of where a computed dose falls, in mg/kg/day, against the drug's published range and fixed ceiling — Preset and Puyer only. Zones: no fill below the typical range (under-dosing is not an error state), a green-tinted "rentang lazim", an amber-tinted "di atas", and — only with a fixed daily ceiling — a red-tinted "batas maks" past a warn-coloured wall. Zone names appear in a **wrapping legend** below the track (proportional per-zone labels were truncated on phones). The marker is a teal line with its exact value in mono; an off-scale value pins to the edge and turns error-coloured rather than clamping silently.
-
-**The never-invent-a-range rule.** The band renders only when the drug has a published `dosePerKgMin`/`dosePerKgMax` — never an inferred, estimated, or single-point range. A band drawn around invented bounds would be the most dangerous thing in this app.
-
-### Inputs
-Surface fill, 1.5px neutral border, `10px` radius, 16px text (so mobile Safari never zooms on focus). Focus shifts the border to teal plus the shared ring.
-
-### Safety disclaimer
-An amber-tinted notice block rendered inline, at body size, wherever a dose is about to be acted on. Never collapsed into a tooltip, modal, or toast.
-
-### Print / generated documents
-The Puyer recipe's printed output is a standalone document with literal values matching the ward/mono tokens (kept in sync by hand, with a comment saying so). Black-on-white, hairlines in `ward-400`, no fills, system fonts, never themed. Carries drug names, per-dose amounts, signa, tablet-fraction deltas, totals, the optional patient label, the date, and its own copy of the safety disclaimer.
+120ms for state changes and 200ms for panels, easing `cubic-bezier(.2, 0, 0, 1)`. The dose never animates. Everything ends immediately under `prefers-reduced-motion: reduce`.
 
 ## Do's and Don'ts
 
-### Do
-- **Do** put every result in the answer panel, with the derivation line inside it.
-- **Do** use the mono face with tabular-nums for every number a clinician reads mid-task.
-- **Do** keep teal for things you can operate, and mint for dose digits only.
-- **Do** pair every colour with a word, icon, or position.
-- **Do** render the safety disclaimer inline and visible near any dose output.
-- **Do** run `npm run contrast` after touching any colour token.
-- **Do** read the weight from the patient bar; never add a second weight field.
-- **Do** keep new clinical data as a draft (`status: 'draft'`, with `source`) until a clinician signs it off.
+**Do:** send every number through `fmt()`; pair every state colour with a word and an icon; keep one primary action per view; use the readout slab for the answer and only the answer; run `npm run contrast` after touching a token.
 
-### Don't
-- **Don't** show a range as the hero value next to a derivation that computes a single number.
-- **Don't** animate, count up, or transition a dose value.
-- **Don't** use teal for a drug group, or red for anything other than errors and Darurat.
-- **Don't** apply the landing page's scroll-reveal to calculator, catalog, or history screens.
-- **Don't** add a font from a CDN; fonts are self-hosted and precached, latin subset only.
-- **Don't** let the print document follow the app theme.
-- **Don't** show a draft's number, or the rule that produces it, outside review mode.
+**Don't:** add category or decorative colours; use amber for anything but capped, estimated or draft; use the serif inside the app; animate a dose; render a raw number; put a coloured stripe on a card.
