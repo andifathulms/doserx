@@ -125,13 +125,17 @@ export const ROUTES: RouteDef[] = [
 ]
 
 /**
- * Primary navigation — the bottom bar on phones, the header on desktop. Five
- * working destinations organised by clinical task, not by calculation type:
- * the landing and methodology pages are reachable from the header, not from
- * the thumb zone.
+ * Primary navigation, organised by clinical task: the bottom bar on phones,
+ * the header on tablets, a left rail on desktop. All three render from this
+ * one list, so they cannot drift apart.
  *
- * `match` lists every path prefix that counts as "inside" an item — Kustom
- * and the drip list are part of Obat, not destinations of their own.
+ * Four tasks, not five: Riwayat is a look-back, not a task, so it lives in
+ * the header on phones (and at the foot of the desktop rail) — which keeps
+ * each bottom-bar target a comfortable quarter of the screen.
+ *
+ * `match` lists every path prefix that counts as "inside" an item: a custom
+ * drug is part of Obat, and the drip list is a rate calculation like the
+ * fluids, so it sits under Cairan.
  */
 export type NavIcon = 'obat' | 'darurat' | 'puyer' | 'cairan' | 'riwayat'
 
@@ -144,12 +148,20 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'catalog', href: '/obat', match: ['/obat', '/hitung/custom', '/hitung/infus'], label: 'Obat', icon: 'obat' },
+  { id: 'catalog', href: '/obat', match: ['/obat', '/hitung/custom'], label: 'Obat', icon: 'obat' },
   { id: 'darurat', href: '/darurat', match: ['/darurat'], label: 'Darurat', icon: 'darurat' },
-  { id: 'puyer', href: '/hitung/puyer', match: ['/hitung/puyer'], label: 'Puyer', icon: 'puyer' },
-  { id: 'cairan', href: '/hitung/cairan', match: ['/hitung/cairan'], label: 'Cairan', icon: 'cairan' },
-  { id: 'history', href: '/riwayat', match: ['/riwayat'], label: 'Riwayat', icon: 'riwayat' },
+  { id: 'puyer', href: '/hitung/puyer', match: ['/hitung/puyer'], label: 'Racik', icon: 'puyer' },
+  { id: 'cairan', href: '/hitung/cairan', match: ['/hitung/cairan', '/hitung/infus'], label: 'Cairan', icon: 'cairan' },
 ]
+
+/** History: header icon on phones and tablets, foot of the rail on desktop. */
+export const HISTORY_ITEM: NavItem = {
+  id: 'history',
+  href: '/riwayat',
+  match: ['/riwayat'],
+  label: 'Riwayat',
+  icon: 'riwayat',
+}
 
 /**
  * The calculator pages under /hitung. Preset is gone as a mode: picking a

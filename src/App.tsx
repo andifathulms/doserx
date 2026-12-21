@@ -94,7 +94,10 @@ function App() {
 
       <div className="app">
 
-      <main className="app-main" id="main">
+      <main
+        className={`app-main${routeId === 'catalog' || routeId === 'drug' || routeId === 'home' || routeId === 'home-en' ? ' app-main--wide' : ''}`}
+        id="main"
+      >
         {(routeId === 'home' || routeId === 'home-en') && (
           <Suspense fallback={<PanelSkeleton />}>
             <LandingPage lang={routeId === 'home-en' ? 'en' : 'id'} />

@@ -332,7 +332,11 @@ body {
   flex: 1;
 }
 
-/* ── App shell ────────────────────────────────────────────────────────────── */
+/* ── App shell ────────────────────────────────────────────────────────────────
+   Phone: header + content + bottom task bar. Tablet: tasks move into the
+   header. Desktop (≥1100px): tasks move to a fixed left rail, and everything
+   else shifts right of it. Pure CSS, so prerendered HTML is identical at
+   every width. ─────────────────────────────────────────────────────────── */
 .app {
   display: flex;
   flex-direction: column;
@@ -347,78 +351,94 @@ body {
   padding: 0 var(--pad);
 }
 
+@media (min-width: 720px) {
+  :root { --pad: 24px; }
+}
+
 /* ── Site header ──────────────────────────────────────────────────────────────
-   Sticky, slim, and the same on every route. The wordmark is a link home; the
-   page's own <h1> lives in <main>. ────────────────────────────────────────── */
+   Sticky, slim, the same on every route. The wordmark is a link home; the
+   page's own <h1> lives in <main>. On tool screens the patient bar rides
+   inside it, so the weight stays in reach while results scroll. ────────── */
 .site-header {
-  /* Full-bleed bar; the inner container is what aligns with page content. */
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--c-bg) 92%, transparent);
-  backdrop-filter: saturate(1.4) blur(8px);
+  background: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--c-border);
 }
 
 .site-header__inner {
   max-width: var(--max-w);
   margin: 0 auto;
-  padding: var(--sp-3) var(--pad);
+  min-height: 56px;
+  padding: var(--sp-1) var(--pad);
   display: flex;
   align-items: center;
   gap: var(--sp-4);
 }
 
 .site-brand {
-  font-size: var(--fs-lg);
+  font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--c-text);
   text-decoration: none;
   flex-shrink: 0;
+  margin-right: auto;
 }
-
 .site-brand span { color: var(--c-primary); }
 .site-brand:focus-visible { border-radius: var(--r-xs); }
 
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-  margin-right: auto;
-}
+/* Tablet only: the four tasks, inline. */
+.site-nav { display: none; }
 
 .site-nav__link {
-  padding: var(--sp-2) var(--sp-3);
-  min-height: var(--target-min);
+  min-height: 40px;
+  padding: 0 var(--sp-3);
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--c-text-2);
   text-decoration: none;
   border-radius: var(--r-sm);
 }
-
-.site-nav__link:hover { background: var(--c-surface); color: var(--c-text); }
-
-.site-nav__link--active {
-  color: var(--c-primary-dark);
-  background: var(--c-primary-bg);
-}
+.site-nav__link:hover { background: var(--c-surface-2); color: var(--c-text); }
+.site-nav__link--active { color: var(--c-primary-dark); background: var(--c-primary-bg); }
 
 .site-header__actions {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-1);
 }
 
-.site-nav__count {
+/* Header icon buttons: 44px hit area, 22px glyph. */
+.icon-btn {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--c-text-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
+  text-decoration: none;
+}
+.icon-btn:hover { color: var(--c-text); background: var(--c-surface-2); }
+.icon-btn--active { color: var(--c-primary); background: var(--c-primary-bg); }
+
+.icon-btn__count {
+  position: absolute;
+  top: 4px;
+  right: 2px;
   min-width: 18px;
-  padding: 0 var(--sp-1);
-  font-size: var(--fs-3xs);
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 18px;
   text-align: center;
@@ -427,19 +447,25 @@ body {
   border-radius: var(--r-full);
 }
 
-/* Secondary destination: the methodology page, out of the thumb zone. */
-.site-header__about {
-  padding: var(--sp-2) var(--sp-3);
-  min-height: var(--target-min);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--c-text-3);
-  text-decoration: none;
-  border-radius: var(--r-sm);
+@media (min-width: 720px) {
+  .site-brand { margin-right: var(--sp-4); }
+  .site-nav { display: flex; gap: var(--sp-1); margin-right: auto; }
 }
-.site-header__about:hover { color: var(--c-text); }
-.site-header__about--active { color: var(--c-primary-dark); }
 
+/* Desktop: the rail carries the brand, the tasks and Riwayat. The page is
+   left-aligned beside it — header, patient bar and content share one left
+   edge. Reading pages keep an 880px column; the workspace routes (the drug
+   list and a drug) use the full width. */
+@media (min-width: 1100px) {
+  body { padding-left: 88px; }
+  .site-nav, .icon-btn--history, .site-brand { display: none; }
+  .site-header__actions { margin-left: auto; }
+  .site-header__inner { max-width: none; padding-left: var(--sp-8); padding-right: var(--sp-8); }
+  .app { max-width: none; margin: 0; padding: 0 var(--sp-8); }
+  .app-main { max-width: var(--max-w); }
+  .app-main--wide { max-width: var(--max-w-wide); }
+  .app-footer__bar { max-width: var(--max-w-wide); }
+}
 /* ── Landing ──────────────────────────────────────────────────────────────────
    The front door for someone who has never seen this. Restrained on purpose:
    this is a clinical tool that disclaims being decision support, so it gets a
@@ -1022,9 +1048,9 @@ body {
 
 .page-title {
   font-family: var(--font-display);
-  font-size: var(--fs-3xl);
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: var(--lh-tight);
   color: var(--c-text);
 }
@@ -1062,74 +1088,119 @@ body {
 
 .skip-link:focus { transform: translateY(0); outline: none; box-shadow: var(--sh-ring); }
 
-/* ── Bottom nav (mobile) ──────────────────────────────────────────────────────
-   The thumb-reachable half of a one-handed phone, which is the posture the
-   PRD describes for bedside use. Hidden on desktop, where the header nav
-   already covers it. ─────────────────────────────────────────────────────── */
+/* ── Task bar — bottom bar on phones, left rail on desktop ───────────────────
+   Four tasks, each about a quarter of the width on a phone — the
+   thumb-reachable half of a one-handed phone. Hidden on tablets, where the
+   header carries the same links. ─────────────────────────────────────────── */
 .bottom-nav { display: none; }
+.bottom-nav .bottom-nav__brand,
+.bottom-nav .bottom-nav__spacer,
+.bottom-nav .bottom-nav__link--rail { display: none; }
 
-@media (max-width: 560px) {
+.bottom-nav__link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  font-size: var(--fs-3xs);
+  font-weight: 600;
+  color: var(--c-text-2);
+  text-decoration: none;
+  border-radius: var(--r-sm);
+}
+.bottom-nav__icon { position: relative; display: grid; place-items: center; }
+.bottom-nav__label { font-size: var(--fs-3xs); }
+.bottom-nav__link--active { color: var(--c-primary); }
+.bottom-nav__link--active .bottom-nav__label { font-weight: 800; }
+
+.bottom-nav__count {
+  position: absolute;
+  top: -6px;
+  left: 14px;
+  min-width: 18px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  color: var(--c-on-primary);
+  background: var(--c-primary);
+  border-radius: var(--r-full);
+}
+
+@media (max-width: 719px) {
   .bottom-nav {
     position: fixed;
     inset: auto 0 0 0;
     z-index: 30;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    padding: var(--sp-1) var(--sp-1) calc(var(--sp-1) + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--c-surface) 94%, transparent);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-height: 64px;
+    padding: var(--sp-1) var(--sp-2) calc(var(--sp-1) + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--c-surface) 96%, transparent);
     backdrop-filter: saturate(1.4) blur(10px);
     border-top: 1px solid var(--c-border);
   }
+  /* A 3px indicator on the active tab, not a fill. */
+  .bottom-nav__link--active::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--sp-1));
+    left: 28%;
+    right: 28%;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--c-primary);
+  }
+  /* Keep the bar from covering the end of the page. */
+  .app-footer { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
 
-  .bottom-nav__link {
+@media (min-width: 1100px) {
+  .bottom-nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 25;
+    width: 88px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-height: 52px;
-    font-size: var(--fs-3xs);
-    font-weight: 600;
-    color: var(--c-text-3);
-    text-decoration: none;
-    border-radius: var(--r-sm);
+    gap: var(--sp-1);
+    padding: var(--sp-3) var(--sp-2) var(--sp-4);
+    background: var(--c-surface);
+    border-right: 1px solid var(--c-border);
   }
-
-  .bottom-nav__icon { position: relative; display: grid; place-items: center; }
-
-  .bottom-nav__label { font-size: var(--fs-2xs); }
-
-  .bottom-nav__link--active { color: var(--c-primary); }
-  .bottom-nav__link--active .bottom-nav__label { font-weight: 800; }
-  .bottom-nav__link--darurat .bottom-nav__icon { color: var(--c-error); }
-
-  .bottom-nav__count {
-    position: absolute;
-    top: -4px;
-    left: 14px;
-    min-width: 16px;
-    padding: 0 3px;
-    font-size: 0.625rem;
-    font-weight: 700;
-    line-height: 16px;
-    text-align: center;
+  .bottom-nav .bottom-nav__brand {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: var(--sp-4);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
     color: var(--c-on-primary);
     background: var(--c-primary);
-    border-radius: var(--r-full);
+    border-radius: var(--r);
+    text-decoration: none;
   }
-
-  /* Keep the bar from covering the end of the page. */
-  .app-footer { padding-bottom: calc(var(--sp-12) + env(safe-area-inset-bottom)); }
-
-  .site-nav { display: none; }
-  .site-header__inner { justify-content: space-between; }
+  .bottom-nav__brand span { opacity: .8; }
+  .bottom-nav .bottom-nav__spacer { display: block; flex: 1; }
+  .bottom-nav .bottom-nav__link--rail { display: flex; }
+  .bottom-nav__link { width: 72px; min-height: 64px; }
+  .bottom-nav__link:hover { color: var(--c-text); background: var(--c-surface-2); }
+  .bottom-nav__link--active,
+  .bottom-nav__link--active:hover { color: var(--c-primary-dark); background: var(--c-primary-bg); }
 }
 
 /* ── Patient bar — the one weight field, pinned under the header ─────────────
-   Lives inside the sticky header on tool screens so the weight stays in reach
-   while results scroll. 44px controls for one thumb; the weight itself in the
-   mono face, since it is the number every other number on screen derives
-   from. ────────────────────────────────────────────────────────────────── */
+   One row: [BB 12,5 kg ×] [− +] [Anak | Dewasa]. The weight is in the mono
+   face — every other number on screen derives from it. Steppers appear from
+   480px; below that the field and the switch share the row. ────────────── */
 .patient-bar { border-top: 1px solid var(--c-border); }
 
 .patient-bar__inner,
@@ -1143,57 +1214,37 @@ body {
 
 .patient-bar__inner {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--sp-2);
+  min-height: 64px;
   padding-top: var(--sp-2);
   padding-bottom: var(--sp-2);
 }
 
-/* Sized so field + steppers + Anak/Dewasa fit one row on a 390px phone;
-   below ~360px the switch wraps under the field rather than squeezing it. */
-.patient-bar__field { flex: 1 1 7rem; min-width: 0; max-width: 18rem; }
-
-.patient-bar__label-row {
+.patient-bar__field {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 17rem;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  min-height: var(--target-min);
+  height: var(--target);
+  padding: 0 var(--sp-1) 0 var(--sp-3);
+  background: var(--c-bg);
+  border: 1.5px solid var(--c-border-mid);
+  border-radius: var(--r-sm);
+  transition: border-color var(--dur-1) var(--ease);
 }
+.patient-bar__field:focus-within { border-color: var(--c-primary); box-shadow: var(--sh-ring); }
+.patient-bar__field--invalid { border-color: var(--c-error); }
+.patient-bar__field--estimate { border-color: var(--c-warn); border-style: dashed; }
 
 .patient-bar__label {
   font-size: var(--fs-2xs);
   font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--c-text-3);
+  letter-spacing: .06em;
+  color: var(--c-text-2);
 }
-
-.patient-bar__link {
-  margin-left: auto;
-  min-height: var(--target-min);
-  padding: 0;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  white-space: nowrap;
-  color: var(--c-primary);
-  background: none;
-  border: none;
-}
-.patient-bar__link:hover { text-decoration: underline; }
-
-.patient-bar__input-wrap {
-  display: flex;
-  align-items: center;
-  height: var(--target);
-  padding: 0 var(--sp-2) 0 var(--sp-3);
-  background: var(--c-surface);
-  border: 1.5px solid var(--c-border-mid);
-  border-radius: var(--r-sm);
-  transition: border-color .12s;
-}
-.patient-bar__input-wrap:focus-within { border-color: var(--c-primary); box-shadow: var(--sh-ring); }
-.patient-bar__input-wrap--invalid { border-color: var(--c-error); }
 
 .patient-bar__input {
   flex: 1;
@@ -1201,44 +1252,48 @@ body {
   width: 100%;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: var(--fs-xl);
-  font-weight: 800;
+  font-size: 1.625rem;
+  font-weight: 700;
   letter-spacing: -.02em;
   color: var(--c-text);
   background: transparent;
   border: 0;
   outline: none;
-  -moz-appearance: textfield;
-  appearance: textfield;
 }
-.patient-bar__input::-webkit-outer-spin-button,
-.patient-bar__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-/* The wrapper carries the ring; a second ring on the bare input would sit
+/* The field carries the ring; a second ring on the bare input would sit
    inside it. */
 .patient-bar__input:focus-visible { box-shadow: none; }
-.patient-bar__input::placeholder { color: var(--c-text-faint); }
+.patient-bar__input::placeholder { color: var(--c-text-faint); font-weight: 400; }
 
 .patient-bar__unit {
   font-size: var(--fs-sm);
   font-weight: 700;
-  color: var(--c-text-3);
+  color: var(--c-text-2);
 }
 
-.patient-bar__clear {
+.patient-bar__clear,
+.patient-bar__age {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  margin-left: var(--sp-2);
+  height: 36px;
+  min-width: 36px;
   display: grid;
   place-items: center;
   color: var(--c-text-2);
   background: var(--c-surface-2);
   border: 0;
-  border-radius: var(--r-full);
+  border-radius: 6px;
 }
 .patient-bar__clear:hover { color: var(--c-text); }
+.patient-bar__age {
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--c-primary-dark);
+  background: var(--c-primary-bg);
+}
 
-.patient-bar__steppers { display: flex; gap: var(--sp-1); }
+.patient-bar__steppers { display: none; gap: var(--sp-1); }
+@media (min-width: 480px) { .patient-bar__steppers { display: flex; } }
 
 .patient-bar__step {
   width: var(--target);
@@ -1247,50 +1302,61 @@ body {
   place-items: center;
   color: var(--c-text);
   background: var(--c-surface);
-  border: 1.5px solid var(--c-border);
+  border: 1.5px solid var(--c-border-mid);
   border-radius: var(--r-sm);
-  transition: border-color .12s, transform .08s;
 }
-.patient-bar__step:hover:not(:disabled) { border-color: var(--c-primary); }
-.patient-bar__step:active:not(:disabled) { transform: scale(.96); }
-.patient-bar__step:disabled { opacity: .4; cursor: not-allowed; }
+.patient-bar__step:hover:not(:disabled) { border-color: var(--c-primary); color: var(--c-primary); }
+.patient-bar__step:disabled { color: var(--c-text-faint); border-color: var(--c-border); cursor: not-allowed; }
 
 .patient-bar__pop {
+  flex-shrink: 0;
+  margin-left: auto;
   display: flex;
   height: var(--target);
   padding: 3px;
   background: var(--c-surface-2);
-  border: 0;
-  border-radius: var(--r-sm);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-full);
 }
+@media (min-width: 480px) { .patient-bar__pop { margin-left: 0; } }
 
 .patient-bar__pop-opt { display: flex; }
 
 .patient-bar__pop-btn {
   display: flex;
   align-items: center;
-  padding: 0 10px;
+  padding: 0 var(--sp-3);
   font-size: var(--fs-sm);
   font-weight: 700;
-  color: var(--c-text-3);
-  border-radius: 8px;
+  color: var(--c-text-2);
+  border-radius: var(--r-full);
   cursor: pointer;
 }
 .patient-bar__pop-input:checked + .patient-bar__pop-btn {
   color: var(--c-text);
   background: var(--c-surface);
-  box-shadow: var(--sh-xs);
+  box-shadow: 0 0 0 1px var(--c-border-mid);
 }
 .patient-bar__pop-input:focus-visible + .patient-bar__pop-btn { box-shadow: var(--sh-ring); }
 
 .patient-bar__note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
   padding-bottom: var(--sp-2);
   font-size: var(--fs-xs);
   line-height: var(--lh-snug);
-  color: var(--c-warn);
+  color: var(--c-text-2);
 }
 
 .patient-bar__estimate { padding-bottom: var(--sp-3); }
+
+@media (min-width: 1100px) {
+  .patient-bar__inner,
+  .patient-bar__note,
+  .patient-bar__estimate { max-width: none; margin: 0; padding-left: var(--sp-8); padding-right: var(--sp-8); }
+}
 
 /* ── Weight prompt — where a result will appear once a weight is set ────── */
 .weight-prompt {
@@ -1310,61 +1376,11 @@ body {
   color: var(--c-text-2);
 }
 
-/* ── Header history toggle ────────────────────────────────────────────────── */
-.history-toggle {
-  flex-shrink: 0;
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--c-text-2);
-  background: var(--c-surface);
-  border: 1.5px solid var(--c-border);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-full);
-  transition: background .15s, border-color .15s, color .15s;
-}
-.history-toggle:hover { border-color: var(--c-border-mid); color: var(--c-text); }
-.history-toggle--active {
-  color: var(--c-primary);
-  background: var(--c-primary-bg);
-  border-color: var(--c-primary-bdr);
-}
-
-.history-toggle__count {
-  font-size: var(--fs-3xs);
-  font-weight: 700;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 var(--sp-1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--c-on-primary);
-  background: var(--c-primary);
-  border-radius: var(--r-full);
-}
-
 /* ── Theme toggle ─────────────────────────────────────────────────────────────
-   Both icons always render (server and client alike — see the component
-   comment in SiteNav.tsx for why); which one is visible is decided here, by
-   the same [data-theme="dark"] attribute every other dark-mode rule reads. */
-.theme-toggle {
-  flex-shrink: 0;
-  width: var(--target-min);
-  height: var(--target-min);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--c-text-2);
-  background: transparent;
-  border: 1.5px solid transparent;
-  border-radius: var(--r-full);
-}
-.theme-toggle:hover { color: var(--c-text); background: var(--c-surface-2); }
-
+   An .icon-btn. Both icons always render (server and client alike — see the
+   component comment in SiteNav.tsx for why); which one is visible is decided
+   here, by the same [data-theme="dark"] attribute every dark rule reads. */
+.theme-toggle { cursor: pointer; }
 .theme-toggle__icon { display: block; }
 .theme-toggle__icon--dark { display: none; }
 :root[data-theme="dark"] .theme-toggle__icon--light { display: none; }
@@ -4728,4 +4744,32 @@ a.review-item__name { color: var(--c-primary); }
 
 @media (min-width: 680px) {
   .drug-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+
+/* ── Sub-navigation — sibling pages under one task (Cairan · Obat drip) ────── */
+.subnav {
+  display: inline-flex;
+  gap: 2px;
+  margin-top: var(--sp-5);
+  padding: 3px;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+}
+.subnav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-text-2);
+  text-decoration: none;
+  border-radius: 6px;
+}
+.subnav__link:hover { color: var(--c-text); }
+.subnav__link--active {
+  color: var(--c-text);
+  background: var(--c-surface);
+  box-shadow: 0 0 0 1px var(--c-border-mid);
 }

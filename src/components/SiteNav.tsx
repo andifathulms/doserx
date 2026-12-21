@@ -2,18 +2,21 @@ import { useEffect, useRef, useState } from 'react'
 import { SunIcon, MoonIcon } from '@radix-ui/react-icons'
 import { Link, isActive } from '../lib/router'
 import { NavIcon } from './NavIcons'
-import { NAV_ITEMS, NavItem, routeTitle } from '../routes'
+import { HISTORY_ITEM, NAV_ITEMS, NavItem, routeTitle } from '../routes'
 import { Theme, loadTheme, saveTheme } from '../lib/storage'
 import { PatientBar } from './PatientBar'
 import { fmt } from '../lib/format'
 
 /**
- * Site chrome for a multi-page app.
- *
- * Desktop puts navigation in the header. Mobile moves it to a bottom bar,
- * which is the thumb-reachable half of a phone held one-handed — the posture
- * the PRD describes for bedside use. Both render from the same NAV_ITEMS, so
- * they cannot drift apart.
+ * Site chrome for a multi-page app, by width:
+ *   phone   (< 720px)  four task tabs in a bottom bar — the thumb-reachable
+ *                      half of a phone held one-handed; history, About and
+ *                      theme as icon buttons in the header.
+ *   tablet             the same four tasks inline in the header.
+ *   desktop (≥ 1100px) a left rail with the tasks, and Riwayat at its foot.
+ * All of it renders from NAV_ITEMS / HISTORY_ITEM, so the three cannot drift.
+ * The switch is pure CSS (index.css → App shell), so the prerendered HTML is
+ * the same at every width.
  */
 
 export function SkipLink() {
@@ -51,7 +54,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="theme-toggle"
+      className="icon-btn theme-toggle"
       onClick={toggle}
       aria-pressed={theme === 'dark'}
       aria-label={theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'}
@@ -59,14 +62,14 @@ export function ThemeToggle() {
     >
       <SunIcon
         className="theme-toggle__icon theme-toggle__icon--light"
-        width="18"
-        height="18"
+        width="20"
+        height="20"
         aria-hidden="true"
       />
       <MoonIcon
         className="theme-toggle__icon theme-toggle__icon--dark"
-        width="18"
-        height="18"
+        width="20"
+        height="20"
         aria-hidden="true"
       />
     </button>
@@ -86,6 +89,8 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({ historyCount, path, showPatient = false }: SiteHeaderProps) {
+  const historyActive = itemActive(path, HISTORY_ITEM)
+  const aboutActive = isActive(path, '/tentang')
   return (
     <header className="site-header">
       <div className="site-header__inner">
@@ -106,9 +111,6 @@ export function SiteHeader({ historyCount, path, showPatient = false }: SiteHead
                 aria-current={active ? 'page' : undefined}
               >
                 {item.label}
-                {item.id === 'history' && historyCount > 0 && (
-                  <span className="site-nav__count">{fmt(historyCount)}</span>
-                )}
               </Link>
             )
           })}
@@ -116,11 +118,25 @@ export function SiteHeader({ historyCount, path, showPatient = false }: SiteHead
 
         <div className="site-header__actions">
           <Link
-            to="/tentang"
-            className={`site-header__about${isActive(path, '/tentang') ? ' site-header__about--active' : ''}`}
-            aria-current={isActive(path, '/tentang') ? 'page' : undefined}
+            to={HISTORY_ITEM.href}
+            className={`icon-btn icon-btn--history${historyActive ? ' icon-btn--active' : ''}`}
+            aria-current={historyActive ? 'page' : undefined}
+            aria-label={historyCount > 0 ? `Riwayat, ${historyCount} tersimpan` : 'Riwayat'}
+            title="Riwayat"
           >
-            Tentang
+            <NavIcon name="riwayat" size={22} />
+            {historyCount > 0 && (
+              <span className="icon-btn__count" aria-hidden="true">{fmt(historyCount)}</span>
+            )}
+          </Link>
+          <Link
+            to="/tentang"
+            className={`icon-btn${aboutActive ? ' icon-btn--active' : ''}`}
+            aria-current={aboutActive ? 'page' : undefined}
+            aria-label="Cara kerja & sumber"
+            title="Cara kerja & sumber"
+          >
+            <NavIcon name="info" size={22} />
           </Link>
           <ThemeToggle />
         </div>
@@ -130,28 +146,39 @@ export function SiteHeader({ historyCount, path, showPatient = false }: SiteHead
   )
 }
 
+/**
+ * The task bar. Bottom of the screen on phones, a fixed left rail on
+ * desktop (where Riwayat joins it, at the foot); hidden in between, where
+ * the header carries the same links.
+ */
 export function BottomNav({ path, historyCount }: { path: string; historyCount: number }) {
+  const link = (item: NavItem, extra = '') => {
+    const active = itemActive(path, item)
+    return (
+      <Link
+        key={item.id}
+        to={item.href}
+        className={`bottom-nav__link${extra}${active ? ' bottom-nav__link--active' : ''}`}
+        aria-current={active ? 'page' : undefined}
+      >
+        <span className="bottom-nav__icon">
+          <NavIcon name={item.icon} />
+          {item.id === 'history' && historyCount > 0 && (
+            <span className="bottom-nav__count" aria-hidden="true">{fmt(historyCount)}</span>
+          )}
+        </span>
+        <span className="bottom-nav__label">{item.label}</span>
+      </Link>
+    )
+  }
   return (
-    <nav className="bottom-nav" aria-label="Navigasi utama (bawah)">
-      {NAV_ITEMS.map((item) => {
-        const active = itemActive(path, item)
-        return (
-          <Link
-            key={item.id}
-            to={item.href}
-            className={`bottom-nav__link bottom-nav__link--${item.icon}${active ? ' bottom-nav__link--active' : ''}`}
-            aria-current={active ? 'page' : undefined}
-          >
-            <span className="bottom-nav__icon">
-              <NavIcon name={item.icon} />
-              {item.id === 'history' && historyCount > 0 && (
-                <span className="bottom-nav__count">{fmt(historyCount)}</span>
-              )}
-            </span>
-            <span className="bottom-nav__label">{item.label}</span>
-          </Link>
-        )
-      })}
+    <nav className="bottom-nav" aria-label="Navigasi utama (tugas)">
+      <Link to="/" className="bottom-nav__brand" aria-label="DoseRx — beranda">
+        Rx
+      </Link>
+      {NAV_ITEMS.map((item) => link(item))}
+      <span className="bottom-nav__spacer" aria-hidden="true" />
+      {link(HISTORY_ITEM, ' bottom-nav__link--rail')}
     </nav>
   )
 }

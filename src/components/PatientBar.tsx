@@ -9,9 +9,12 @@ import { fmt, toInput } from '../lib/format'
  * The patient bar — the one place the weight is entered, pinned under the
  * header on every tool screen. Everything else on those screens reads it.
  *
- * Built for one thumb: 44px steppers, a big mono field, and a clear button
- * that makes "next patient" a single tap. Steppers move 0.5 kg under 10 kg
- * (where half a kilo is a real fraction of the dose) and 1 kg above.
+ * One row, built for one thumb: the weight (in the mono face, since every
+ * other number on screen derives from it), steppers from 480px up, and the
+ * Anak/Dewasa switch. The field's trailing button changes with its state:
+ * empty → "Usia?" (estimate from age, children only); filled → clear, which
+ * makes "next patient" a single tap. Steppers move 0,5 kg under 10 kg (where
+ * half a kilo is a real fraction of the dose) and 1 kg above.
  */
 export function PatientBar() {
   const { weight, weightKg, population, estimatedFrom, setWeight, setPopulation, clear } =
@@ -30,54 +33,55 @@ export function PatientBar() {
   return (
     <div className="patient-bar" role="region" aria-label="Pasien">
       <div className="patient-bar__inner">
-        <div className="patient-bar__field">
-          <div className="patient-bar__label-row">
-            {/* "BB" is how every Indonesian chart writes berat badan; the
-                full words stay for screen readers. */}
-            <label className="patient-bar__label" htmlFor="patient-weight">
-              <span aria-hidden="true">BB</span>
-              <span className="sr-only">Berat badan pasien</span>
-            </label>
-            {estimatedFrom && <span className="estimate-badge">estimasi</span>}
-            {population === 'anak' && (
+        <div
+          className={`patient-bar__field${invalid ? ' patient-bar__field--invalid' : ''}${estimatedFrom ? ' patient-bar__field--estimate' : ''}`}
+        >
+          {/* "BB" is how every Indonesian chart writes berat badan; the
+              full words stay for screen readers. */}
+          <label className="patient-bar__label" htmlFor="patient-weight">
+            <span aria-hidden="true">BB</span>
+            <span className="sr-only">Berat badan pasien, kilogram</span>
+          </label>
+          <input
+            id="patient-weight"
+            className="patient-bar__input"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="—"
+            value={weight}
+            aria-invalid={invalid}
+            aria-describedby={estimatedFrom ? 'patient-estimate-note' : undefined}
+            onChange={(e) => setWeight(e.target.value)}
+          />
+          <span className="patient-bar__unit" aria-hidden="true">kg</span>
+          {weight ? (
+            <button
+              type="button"
+              className="patient-bar__clear"
+              onClick={() => {
+                clear()
+                setEstimating(false)
+                document.getElementById('patient-weight')?.focus()
+              }}
+              aria-label="Pasien baru — kosongkan berat"
+            >
+              <Cross2Icon width="16" height="16" aria-hidden="true" />
+            </button>
+          ) : (
+            population === 'anak' && (
               <button
                 type="button"
-                className="patient-bar__link"
+                className="patient-bar__age"
                 onClick={() => setEstimating((v) => !v)}
                 aria-expanded={estimating}
                 aria-controls="patient-estimate"
               >
-                {estimating ? 'Tutup' : 'Dari usia?'}
+                {estimating ? 'Tutup' : 'Usia?'}
+                <span className="sr-only"> — perkirakan berat dari usia</span>
               </button>
-            )}
-          </div>
-          <div className={`patient-bar__input-wrap${invalid ? ' patient-bar__input-wrap--invalid' : ''}`}>
-            <input
-              id="patient-weight"
-              className="patient-bar__input"
-              type="text"
-              inputMode="decimal"
-              placeholder="—"
-              value={weight}
-              aria-invalid={invalid}
-              aria-describedby={estimatedFrom ? 'patient-estimate-note' : undefined}
-              onChange={(e) => setWeight(e.target.value)}
-            />
-            <span className="patient-bar__unit" aria-hidden="true">kg</span>
-            {weight && (
-              <button
-                type="button"
-                className="patient-bar__clear"
-                onClick={() => {
-                  clear()
-                  document.getElementById('patient-weight')?.focus()
-                }}
-                aria-label="Pasien baru — kosongkan berat"
-              >
-                <Cross2Icon width="14" height="14" aria-hidden="true" />
-              </button>
-            )}
-          </div>
+            )
+          )}
         </div>
 
         <div className="patient-bar__steppers">
@@ -124,7 +128,8 @@ export function PatientBar() {
 
       {estimatedFrom && !estimating && (
         <p className="patient-bar__note" id="patient-estimate-note">
-          Berat diperkirakan dari usia ({estimatedFrom}) — timbang bila memungkinkan.
+          <span className="tag tag--cap">Estimasi</span> Berat dari usia ({estimatedFrom}) — timbang
+          bila memungkinkan.
         </p>
       )}
 
