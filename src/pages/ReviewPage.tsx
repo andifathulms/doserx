@@ -102,7 +102,6 @@ export function ReviewPage() {
       {byGroup.map(([group, list]) => (
         <section key={group} className="drug-section">
           <h2 className="drug-section__title" data-group={group}>
-            <span className="drug-section__dot" aria-hidden="true" />
             {group} <span className="drug-section__count">{fmt(list.length)}</span>
           </h2>
           <ul className="review-list">

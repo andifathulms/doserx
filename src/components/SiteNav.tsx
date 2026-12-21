@@ -89,10 +89,24 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({ historyCount, path, showPatient = false }: SiteHeaderProps) {
+  // Publish the sticky header's height as --header-h, so the desktop
+  // workspace's list column can stick right under it whatever the patient
+  // bar is showing (estimate note, age estimator).
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const set = () =>
+      document.documentElement.style.setProperty('--header-h', `${el.offsetHeight}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const historyActive = itemActive(path, HISTORY_ITEM)
   const aboutActive = isActive(path, '/tentang')
   return (
-    <header className="site-header">
+    <header className="site-header" ref={ref}>
       <div className="site-header__inner">
         {/* The wordmark is a link, not the page heading — each page owns its
             own <h1>, which is what heading navigation depends on. */}

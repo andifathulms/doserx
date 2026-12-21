@@ -20,9 +20,13 @@ import {
 } from './pages'
 import { ROUTES, MODE_IDS } from './routes'
 import { PatientProvider } from './lib/patient'
+import { WORKSPACE_QUERY, useMediaQuery } from './lib/useMediaQuery'
 
 function App() {
   const path = useLocation()
+  // Desktop workspace: the drug list stays beside the open drug. Client-only
+  // (false while prerendering), so a phone never renders a list it hides.
+  const wide = useMediaQuery(WORKSPACE_QUERY)
   const match = resolveRoute(ROUTES, path)
   const routeId = match?.route.id ?? 'notfound'
   const mode = match?.params.mode
@@ -108,20 +112,34 @@ function App() {
             <AboutPage lang={routeId === 'about-en' ? 'en' : 'id'} />
           </Suspense>
         )}
-        {routeId === 'catalog' && (
-          <Suspense fallback={<PanelSkeleton />}>
-            <CatalogPage customDrugs={customDrugs} />
-          </Suspense>
-        )}
-        {routeId === 'drug' && (
-          <Suspense fallback={<PanelSkeleton />}>
-            <DrugPage
-              id={match!.params.id}
-              customDrugs={customDrugs}
-              onHistoryUpdated={refreshHistory}
-              onCustomDrugsChanged={refreshCustomDrugs}
-            />
-          </Suspense>
+        {(routeId === 'catalog' || routeId === 'drug') && (
+          <div className={`workspace workspace--${routeId}`}>
+            {(routeId === 'catalog' || wide) && (
+              <div className="workspace__list">
+                <Suspense fallback={<PanelSkeleton />}>
+                  <CatalogPage
+                    customDrugs={customDrugs}
+                    pane={routeId === 'drug'}
+                    activeId={routeId === 'drug' ? match!.params.id : undefined}
+                  />
+                </Suspense>
+              </div>
+            )}
+            <div className="workspace__pane">
+              {routeId === 'drug' ? (
+                <Suspense fallback={<PanelSkeleton />}>
+                  <DrugPage
+                    id={match!.params.id}
+                    customDrugs={customDrugs}
+                    onHistoryUpdated={refreshHistory}
+                    onCustomDrugsChanged={refreshCustomDrugs}
+                  />
+                </Suspense>
+              ) : (
+                <WorkspaceEmpty />
+              )}
+            </div>
+          </div>
         )}
         {showCalculator && (
           <Suspense fallback={<PanelSkeleton />}>
@@ -169,6 +187,22 @@ function App() {
 
       <BottomNav path={path} historyCount={history.length} />
     </PatientProvider>
+  )
+}
+
+/** The desktop pane before a drug is chosen (hidden below 1100px). */
+function WorkspaceEmpty() {
+  return (
+    <div className="workspace-empty" aria-hidden="true">
+      <div className="workspace-empty__slab">
+        <span className="workspace-empty__num">—</span>
+        <span className="workspace-empty__unit">mg</span>
+      </div>
+      <p className="workspace-empty__title">Pilih obat dari daftar</p>
+      <p className="workspace-empty__hint">
+        Dosis, volume, sediaan dan cara hitungnya tampil di sini. Tekan <kbd>/</kbd> untuk mencari.
+      </p>
+    </div>
   )
 }
 

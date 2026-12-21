@@ -178,20 +178,25 @@ export function DrugGrid(props: DrugGridProps) {
         </p>
       </div>
 
-      <div className="drug-search-row">
+      <label className="drug-search">
+        <svg className="drug-search__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
         <input
-          className="input drug-search-input"
+          className="drug-search__input"
           type="search"
-          placeholder="Cari obat… (misal paracetamol, demam)"
+          placeholder="Cari obat… (misal parasetamol, demam)"
           value={search}
           autoFocus={props.autoFocusSearch}
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Cari obat"
+          autoComplete="off"
         />
         {props.mode === 'multi' && props.selectedIds.length > 0 && (
           <span className="drug-selected-count">{fmt(props.selectedIds.length)} dipilih</span>
         )}
-      </div>
+      </label>
 
       <GroupFilter drugs={drugs} value={sel} onChange={setSel} />
 

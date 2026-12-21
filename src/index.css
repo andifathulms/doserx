@@ -12,7 +12,7 @@
 /* ── Reset ────────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 button { font: inherit; cursor: pointer; }
-input  { font: inherit; }
+input, textarea, select { font: inherit; }
 
 /* ── Tokens — "Ward" (light, default) ─────────────────────────────────────── */
 :root {
@@ -1445,7 +1445,7 @@ body {
 .build-stamp {
   flex-basis: 100%;
   font-size: var(--fs-2xs);
-  color: var(--c-text-faint);
+  color: var(--c-text-3);
   font-variant-numeric: tabular-nums;
   font-family: var(--font-mono);
 }
@@ -1496,7 +1496,7 @@ body {
   width: 30px;
   height: 30px;
   border-radius: var(--r-sm);
-  color: var(--c-text-faint);
+  color: var(--c-text-3);
   transition: color .15s, background .15s;
 }
 
@@ -1602,7 +1602,7 @@ body {
   font-family: var(--font-mono);
 }
 
-.drug-category-count { font-weight: 400; color: var(--c-text-faint); }
+.drug-category-count { font-weight: 400; color: var(--c-text-3); }
 
 /* ── Breadcrumb ───────────────────────────────────────────────────────────── */
 .breadcrumb {
@@ -1666,32 +1666,44 @@ body {
   text-wrap: pretty;
 }
 
-.drug-search-row {
+/* Search — the main way into the catalog. */
+.drug-search {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  margin-bottom: var(--sp-4);
-}
-
-/* Search is the fast path, so it outweighs the cards under it rather than
-   sitting lighter than them. */
-.drug-search-input {
-  flex: 1;
-  font-size: var(--fs-base);
-  padding: var(--sp-3) var(--sp-4);
+  gap: var(--sp-2);
+  min-height: var(--target);
+  margin-bottom: var(--sp-3);
+  padding: 0 var(--sp-3) 0 var(--sp-4);
+  color: var(--c-text-2);
   background: var(--c-surface);
   border: 1.5px solid var(--c-border-mid);
   border-radius: var(--r-sm);
-  box-shadow: var(--sh-xs);
+  cursor: text;
+}
+.drug-search:focus-within { border-color: var(--c-primary); box-shadow: var(--sh-ring); }
+.drug-search__icon { flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+.drug-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  font-size: var(--fs-base);
   color: var(--c-text);
+  background: transparent;
+  border: 0;
   outline: none;
-  transition: border-color .15s, box-shadow .15s;
 }
-.drug-search-input:focus {
-  border-color: var(--c-primary);
-  box-shadow: var(--sh-ring);
+.drug-search__input:focus-visible { box-shadow: none; }
+.drug-search__input::placeholder { color: var(--c-text-3); }
+.drug-search__kbd {
+  display: none;
+  padding: 1px 7px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-3xs);
+  color: var(--c-text-2);
+  border: 1px solid var(--c-border-mid);
+  border-radius: var(--r-xs);
 }
-.drug-search-input::placeholder { color: var(--c-text-3); }
+@media (hover: hover) and (min-width: 720px) { .drug-search__kbd { display: inline-block; } }
 
 .drug-selected-count {
   font-size: var(--fs-xs);
@@ -1813,7 +1825,7 @@ body {
   background: transparent;
   border: none;
   border-radius: var(--r-full);
-  color: var(--c-text-faint);
+  color: var(--c-text-3);
   transition: color .12s, background .12s, transform .12s;
 }
 .drug-card__star:hover { color: var(--c-warn); background: var(--c-surface-2); }
@@ -1829,17 +1841,19 @@ body {
 .drug-card__gate {
   font-size: var(--fs-3xs);
   font-weight: 600;
-  color: var(--c-text-faint);
+  color: var(--c-text-3);
   letter-spacing: .01em;
 }
 
-/* ── Category filter chips ────────────────────────────────────────────────── */
+/* ── Group filter chips ───────────────────────────────────────────────────────
+   Pills (the one place, with the Anak/Dewasa switch, that uses --r-full).
+   Selected = gentian-soft ground, gentian-ink word: selection, not action. */
 .cat-chip-row {
   display: flex;
   gap: var(--sp-2);
   overflow-x: auto;
-  padding-bottom: var(--sp-2);
-  margin-bottom: var(--sp-4);
+  padding: 2px 2px var(--sp-2);
+  margin-bottom: var(--sp-3);
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
@@ -1852,38 +1866,26 @@ body {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
-  min-height: 36px;
-  font-size: var(--fs-sm);
+  min-height: 40px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
-  padding: var(--sp-1) var(--sp-3);
+  padding: 0 var(--sp-4);
   border-radius: var(--r-full);
-  border: 1px solid var(--c-border);
+  border: 1px solid var(--c-border-mid);
   background: var(--c-surface);
   color: var(--c-text-2);
-  transition: background .12s, border-color .12s, color .12s;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
 }
 
-/* The group's colour as a small square — the chip still names the group, so
-   colour is never the only carrier (Colour-Only-Encoding rule). */
-.cat-chip__dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-  background: var(--_grp, var(--c-border-mid));
-}
-
-.cat-chip-row--sub { margin-top: calc(-1 * var(--sp-2)); }
-.cat-chip--sub { min-height: 32px; font-size: var(--fs-xs); }
-.cat-chip:hover { border-color: var(--c-border-mid); color: var(--c-text); }
-/* A tinted background + coloured text/border, not a solid fill — large
-   saturated fills read as generic SaaS and every category colour above is
-   tuned to work as text, not as a background for white text. */
-.cat-chip--active {
-  color: var(--_grp, var(--c-primary));
-  background: color-mix(in srgb, var(--_grp, var(--c-primary)) 12%, var(--c-surface));
-  border-color: color-mix(in srgb, var(--_grp, var(--c-primary)) 45%, var(--c-surface));
+.cat-chip-row--sub { margin-top: calc(-1 * var(--sp-1)); }
+.cat-chip--sub { min-height: 36px; }
+.cat-chip:hover { color: var(--c-text); }
+.cat-chip--active,
+.cat-chip--active:hover {
+  color: var(--c-primary-dark);
+  background: var(--c-primary-bg);
+  border-color: var(--c-primary);
 }
 
 /* ── Pinned "Sering dipakai" ──────────────────────────────────────────────── */
@@ -1900,47 +1902,34 @@ body {
   color: var(--c-text-2);
 }
 
-/* ── Clinical note ────────────────────────────────────────────────────────── */
+/* ── Clinical note — the published rule, as the source states it ──────────── */
 .drug-note {
-  background: var(--c-primary-bg);
-  border-left: 3px solid var(--c-primary);
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
-  padding: var(--sp-2) var(--sp-3);
+  background: var(--c-info-bg);
+  border-radius: var(--r);
+  padding: var(--sp-3) var(--sp-4);
   font-size: var(--fs-base);
-  color: var(--c-text-2);
+  color: var(--c-text);
   margin-bottom: var(--sp-4);
   line-height: 1.6;
 }
 
-.drug-note__range {
-  font-weight: 700;
-  color: var(--c-primary);
-}
+.drug-note__range { font-weight: 700; color: var(--c-text); }
 
-.drug-note__warning {
-  margin-top: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
-  background: var(--c-warn-bg);
-  border-left: 3px solid var(--c-warn);
-  border-radius: 0 var(--r-xs) var(--r-xs) 0;
-  color: var(--c-warn-text);
-  font-weight: 600;
-}
-
+.drug-note__warning,
 .drug-note__contra {
   margin-top: var(--sp-2);
   padding: var(--sp-2) var(--sp-3);
-  background: var(--c-error-bg);
-  border-left: 3px solid var(--c-error);
-  border-radius: 0 var(--r-xs) var(--r-xs) 0;
-  color: var(--c-error);
+  border-radius: var(--r-sm);
+  color: var(--c-text);
   font-weight: 600;
 }
+.drug-note__warning { background: var(--c-warn-bg); }
+.drug-note__contra  { background: var(--c-error-bg); }
 
 .drug-note__meta {
   margin-top: var(--sp-2);
   font-size: var(--fs-sm);
-  color: var(--c-text-3);
+  color: var(--c-text-2);
 }
 
 /* ── Dose-entry mode (per kali / per hari) ────────────────────────────────── */
@@ -2038,15 +2027,17 @@ body {
 }
 
 .label--range {
+  font-family: var(--font-mono);
   font-weight: 500;
-  color: var(--c-primary);
+  color: var(--c-text-2);
   font-size: var(--fs-2xs);
 }
 
 .input {
+  min-height: var(--target);
   padding: var(--sp-2) var(--sp-3);
   font-size: var(--fs-base);
-  border: 1.5px solid var(--c-border);
+  border: 1.5px solid var(--c-border-mid);
   border-radius: var(--r-sm);
   background: var(--c-surface);
   color: var(--c-text);
@@ -2061,6 +2052,9 @@ body {
 }
 
 .input::placeholder { color: var(--c-text-3); }
+/* Numbers are typed in the face they are read in. */
+.input[inputmode="decimal"],
+.input[inputmode="numeric"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
 .input--sm { font-size: var(--fs-base); padding: var(--sp-2) var(--sp-3); }
 
 /* Live validity, not just post-submit — a negative or non-numeric weight/
@@ -2227,38 +2221,41 @@ body {
   border-left: 3px solid var(--c-error);
 }
 
-/* ── Result card ──────────────────────────────────────────────────────────── */
+/* ── Result card ──────────────────────────────────────────────────────────────
+   Borders before shadows: the card is a bordered surface; only floating
+   layers get a shadow. ─────────────────────────────────────────────────── */
 .result-card {
   margin-top: var(--sp-5);
   background: var(--c-surface);
   border: 1px solid var(--c-border);
-  border-radius: var(--r-xl);
+  border-radius: var(--r);
   padding: var(--sp-5) var(--sp-4) var(--sp-4);
-  box-shadow: var(--sh-md);
 }
+@media (min-width: 720px) { .result-card { padding: var(--sp-6); } }
 
 .result-card__header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: var(--sp-4);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
 }
 
 .result-card__drug {
   font-family: var(--font-display);
   font-size: var(--fs-xl);
-  font-weight: 800;
+  font-weight: 700;
   line-height: var(--lh-tight);
   color: var(--c-text);
-  letter-spacing: -.03em;
+  letter-spacing: -.01em;
 }
 
 .result-card__drug--quiet {
   font-size: var(--fs-2xs);
   font-weight: 800;
-  letter-spacing: .1em;
+  letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--c-text-3);
+  color: var(--c-text-2);
 }
 
 .result-card__weight {
@@ -2268,89 +2265,82 @@ body {
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-sm);
   font-weight: 700;
-  color: var(--c-text-2);
+  color: var(--c-text);
   background: var(--c-surface-2);
   border-radius: var(--r-xs);
 }
 
-/* ── Answer panel — the one dark object on the screen ───────────────────────
-   Same place, face and size in every mode, so the eye never hunts for the
-   answer. Dark ink with mint digits in both themes (see --c-answer-*). ──── */
+/* ── Answer panel (DoseReadout) — the answer slab ─────────────────────────────
+   Dark in both themes, same place, face and size in every mode, so the eye
+   never hunts for the answer. The dose in --font-mono at 56px, its unit
+   smaller and muted on the same line. Nothing animates. ────────────────── */
 .answer {
   margin: 0 0 var(--sp-4);
-  padding: var(--sp-4);
+  padding: var(--sp-5);
   display: grid;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
   color: var(--c-answer-text);
   background: var(--c-answer-bg);
-  border-radius: var(--r-xl);
-  box-shadow: var(--sh);
+  border-radius: var(--r);
 }
+.answer--capped { box-shadow: inset 0 0 0 2px var(--readout-caution); }
+
+.answer__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--readout-caution);
+}
+.answer__status svg { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 
 .answer__row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-3) var(--sp-5);
+  gap: var(--sp-4) var(--sp-8);
 }
 
 .answer__readout {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sp-1);
   min-width: 0;
 }
 
-.answer__readout:not(.answer__readout--main) { text-align: right; margin-left: auto; }
-
 .answer__label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
   font-size: var(--fs-2xs);
-  font-weight: 800;
-  letter-spacing: .1em;
+  font-weight: 700;
+  letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--c-answer-sub);
-}
-
-.answer__readout:not(.answer__readout--main) .answer__label { justify-content: flex-end; }
-
-/* A capped dose never looks identical to an uncapped one (PRODUCT.md
-   principle 4): the tag rides on the label, the full reason sits above. */
-.answer__cap {
-  padding: 1px 6px;
-  font-size: var(--fs-3xs);
-  letter-spacing: .06em;
-  color: var(--readout);
-  background: var(--readout-caution);
-  border-radius: var(--r-xs);
 }
 
 .answer__num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-2xl);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.05;
-  letter-spacing: -.03em;
+  letter-spacing: -.02em;
   color: var(--c-answer-text);
   overflow-wrap: anywhere;
 }
 
 .answer__readout--main .answer__num {
   font-size: var(--fs-hero);
-  letter-spacing: -.045em;
+  line-height: 1;
   color: var(--c-answer-num);
 }
 
 .answer__unit {
-  margin-left: .2em;
-  font-size: .42em;
+  margin-left: .25em;
+  font-family: var(--font-sans);
+  font-size: max(.4em, 1.0625rem);
   font-weight: 600;
   letter-spacing: 0;
-  color: var(--c-answer-text);
+  color: var(--c-answer-sub);
 }
 
 .answer__num--pending { color: var(--c-answer-sub); }
@@ -2365,6 +2355,8 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--c-answer-line);
 }
 
 .answer__fact {
@@ -2375,7 +2367,7 @@ body {
   font-weight: 600;
   color: var(--c-answer-text);
   background: var(--c-answer-chip);
-  border-radius: var(--r-full);
+  border-radius: var(--r-xs);
 }
 
 .answer__working {
@@ -2389,50 +2381,45 @@ body {
 }
 
 @media (max-width: 380px) {
-  .answer__readout--main .answer__num { font-size: 2.5rem; }
+  .answer__readout--main .answer__num { font-size: 2.75rem; }
 }
 
 /* Citation sits with the number it justifies. Quiet by default — it is
    provenance, not a badge of authority. */
 .result-card__source {
-  margin: calc(-1 * var(--sp-2)) 0 var(--sp-3);
+  margin: 0 0 var(--sp-3);
   font-size: var(--fs-sm);
-  color: var(--c-text-3);
-}
-
-.result-card__source strong {
-  font-weight: 600;
   color: var(--c-text-2);
 }
+.result-card__source strong { font-weight: 700; color: var(--c-text); }
 
+/* The cap, explained above the number it changed. */
 .result-card__warning {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
   background: var(--c-warn-bg);
-  border: 1px solid var(--c-warn-bdr);
-  border-left: 3px solid var(--c-warn);
-  border-radius: var(--r-sm);
+  border-radius: var(--r);
   padding: var(--sp-3) var(--sp-4);
   margin-bottom: var(--sp-4);
   font-size: var(--fs-base);
-  color: var(--c-warn-text);
+  color: var(--c-text);
   line-height: var(--lh-body);
   text-wrap: pretty;
 }
-
-.result-card__warning strong { color: var(--c-warn-strong); font-weight: 700; }
+.result-card__warning strong { color: var(--c-text); font-weight: 700; }
 
 /* The figure the cap replaced — struck, so the size of the gap is legible
    at a glance rather than inferred. */
 .cap-was {
   text-decoration: line-through;
-  color: var(--c-text-3);
+  color: var(--c-text-2);
 }
 
 .result-card__cap-why {
   font-size: var(--fs-sm);
   line-height: var(--lh-snug);
+  color: var(--c-text-2);
 }
 
 .result-card__crossover {
@@ -2443,14 +2430,13 @@ body {
 
 /* Same fact, stated quietly when the cap has not yet bitten. */
 .result-card__headroom {
-  margin: calc(-1 * var(--sp-2)) 0 var(--sp-4);
+  margin: 0 0 var(--sp-4);
   font-size: var(--fs-sm);
   line-height: var(--lh-snug);
-  color: var(--c-text-3);
+  color: var(--c-text-2);
   text-wrap: pretty;
 }
-
-.result-card__headroom strong { font-weight: 600; color: var(--c-text-2); }
+.result-card__headroom strong { font-weight: 700; color: var(--c-text); }
 
 /* ── Dose range caption ───────────────────────────────────────────────────────
    Was a pill with no content ever rendered into it. Now it explains where the
@@ -2534,7 +2520,7 @@ body {
   text-wrap: pretty;
 }
 
-.derivation-line__pending { color: var(--c-text-faint); }
+.derivation-line__pending { color: var(--c-text-3); }
 
 /* ── Dose position band ───────────────────────────────────────────────────────
    DESIGN-REWORK.md §3. Positional readout, never a verdict — see the
@@ -2557,9 +2543,9 @@ body {
 
 .dose-band__zone { height: 100%; }
 .dose-band__zone--below { background: transparent; }
-.dose-band__zone--typical { background: color-mix(in srgb, var(--c-success) 18%, var(--c-surface)); }
-.dose-band__zone--above { background: color-mix(in srgb, var(--c-warn) 12%, var(--c-surface)); }
-.dose-band__zone--over-cap { background: color-mix(in srgb, var(--c-error) 14%, var(--c-surface)); }
+.dose-band__zone--typical { background: var(--ok-soft); box-shadow: inset 0 0 0 1px var(--ok); }
+.dose-band__zone--above { background: var(--caution-soft); }
+.dose-band__zone--over-cap { background: var(--danger-soft); }
 
 /* A hard limit reads as a wall, not a colour change. */
 .dose-band__wall {
@@ -2587,7 +2573,7 @@ body {
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--c-primary);
+  background: var(--c-text);
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -2604,7 +2590,7 @@ body {
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-sm);
   font-weight: 700;
-  color: var(--c-primary-dark);
+  color: var(--c-text);
 }
 
 .dose-band__marker-dot {
@@ -2614,7 +2600,7 @@ body {
   width: 9px;
   height: 9px;
   transform: translateX(-50%);
-  background: var(--c-primary);
+  background: var(--c-text);
   border: 2px solid var(--c-surface);
   border-radius: var(--r-full);
 }
@@ -2648,7 +2634,7 @@ body {
 .dose-band__caption {
   margin-top: var(--sp-1);
   font-size: var(--fs-xs);
-  color: var(--c-text-faint);
+  color: var(--c-text-3);
   text-wrap: pretty;
 }
 
@@ -2742,7 +2728,7 @@ body {
   display: inline-block;
   margin: var(--sp-1) 0 0;
   font-size: var(--fs-sm);
-  color: var(--c-text-faint);
+  color: var(--c-text-3);
 }
 
 /* ── Derivation — the app's working, shown on demand ──────────────────────── */
@@ -2890,16 +2876,20 @@ body {
 }
 
 
-/* ── Per-preparation dose lines ───────────────────────────────────────────── */
+/* ── Per-preparation dose lines ───────────────────────────────────────────────
+   "How much of what I actually have": one row per preparation. Solid and
+   liquid are told apart by ground (clay tint for solids — the one second
+   accent) and by their unit word, never by an edge stripe alone. The row
+   wraps, so the delivered-dose line never pushes the page sideways. ────── */
 .form-doses { margin-bottom: var(--sp-4); }
 
 .form-doses__label {
   display: block;
-  font-size: var(--fs-3xs);
+  font-size: var(--fs-2xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .08em;
-  color: var(--c-text-3);
+  color: var(--c-text-2);
   margin-bottom: var(--sp-2);
 }
 
@@ -2907,45 +2897,47 @@ body {
 
 .form-dose {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
+  gap: var(--sp-1) var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-3);
   background: var(--c-surface-2);
-  border: 1px solid var(--c-border);
   border-radius: var(--r-sm);
 }
-.form-dose--liquid { border-left: 3px solid var(--c-primary); }
-.form-dose--solid  { border-left: 3px solid var(--c-accent); }
+.form-dose--solid { background: var(--c-accent-bg); }
 
-/* The delivered dose wraps to its own line so the takaran stays scannable;
-   the gap only takes colour when there actually is one. */
-.form-dose__delivered {
-  flex: 1 0 100%;
-  font-size: var(--fs-sm);
-  color: var(--c-text-3);
-  font-variant-numeric: tabular-nums;
+.form-dose__name { min-width: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--c-text); overflow-wrap: anywhere; }
+
+.form-dose__amt { font-size: var(--fs-sm); color: var(--c-text-2); white-space: nowrap; }
+.form-dose__amt strong {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--c-text);
 }
 
+/* The delivered dose sits on its own line so the takaran stays scannable;
+   it only takes colour when there actually is a gap. */
+.form-dose__delivered {
+  flex: 1 0 100%;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  color: var(--c-text-2);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
 .form-dose__delivered--off { color: var(--c-warn-strong); font-weight: 600; }
 
 .form-doses__note {
   margin-top: var(--sp-2);
   font-size: var(--fs-sm);
   line-height: var(--lh-snug);
-  color: var(--c-text-3);
+  color: var(--c-text-2);
   text-wrap: pretty;
-}
-
-.form-dose__name { font-size: var(--fs-xs); font-weight: 600; color: var(--c-text-2); }
-
-.form-dose__amt { font-size: var(--fs-sm); color: var(--c-text-3); white-space: nowrap; }
-.form-dose__amt strong {
-  font-size: var(--fs-md);
-  font-weight: 800;
-  color: var(--c-text);
-  letter-spacing: -.01em;
 }
 
 /* ── Detail Obat monograph ────────────────────────────────────────────────── */
@@ -4011,44 +4003,36 @@ body {
 
 /* ── Obat list — one row per drug, dose inline ────────────────────────────────
    Rows, not cards: a list is scanned top-to-bottom at arm's length, and a row
-   puts the drug name and its dose on one line the eye can follow. The group
-   colour is a 4px bar at the row's edge, always beside the group heading
-   that names it. ─────────────────────────────────────────────────────── */
+   puts the drug name and its dose on one line the eye can follow. Groups are
+   named by their sticky headings, not colour-coded. ─────────────────────── */
 .page-head--compact { padding-bottom: var(--sp-3); }
 
-.drug-section { margin: var(--sp-5) 0 var(--sp-2); }
+.drug-section { margin: var(--sp-6) 0 var(--sp-2); }
 
 .drug-section__title {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--sp-2);
   margin-bottom: var(--sp-2);
   font-size: var(--fs-2xs);
   font-weight: 800;
-  letter-spacing: .1em;
+  letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--c-text-3);
-}
-
-.drug-section__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--_grp, var(--c-border-mid));
+  color: var(--c-text-2);
 }
 
 .drug-section__count {
   font-family: var(--font-mono);
   font-weight: 600;
   letter-spacing: 0;
-  color: var(--c-text-faint);
+  color: var(--c-text-3);
 }
 
 .drug-list {
   list-style: none;
   background: var(--c-surface);
   border: 1px solid var(--c-border);
-  border-radius: var(--r-lg);
+  border-radius: var(--r);
   overflow: hidden;
 }
 
@@ -4058,30 +4042,24 @@ body {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  min-height: 60px;
-  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3);
+  min-height: 64px;
+  padding: var(--sp-3) var(--sp-4);
   color: var(--c-text);
   text-decoration: none;
-  transition: background .12s;
+  transition: background-color var(--dur-1) var(--ease);
 }
 
-.drug-row:hover { background: color-mix(in srgb, var(--_grp, var(--c-primary)) 6%, var(--c-surface)); }
-.drug-row:focus-visible { position: relative; z-index: 1; border-radius: var(--r-lg); }
-
-.drug-row__bar {
-  flex-shrink: 0;
-  width: 4px;
-  align-self: stretch;
-  border-radius: var(--r-full);
-  background: var(--_grp, var(--c-border-mid));
-}
+.drug-row:hover { background: var(--c-surface-2); }
+.drug-row:focus-visible { position: relative; z-index: 1; border-radius: var(--r); }
+/* The open drug, in the desktop workspace list. */
+.drug-row[aria-current="page"] { background: var(--c-primary-bg); box-shadow: inset 3px 0 0 var(--c-primary); }
 
 .drug-row__main {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--sp-1);
 }
 
 .drug-row__name {
@@ -4096,84 +4074,86 @@ body {
 
 .drug-row__meta {
   font-size: var(--fs-sm);
-  color: var(--c-text-3);
+  color: var(--c-text-2);
 }
 
-.drug-row__routes { display: flex; flex-wrap: wrap; gap: 4px; }
+.drug-row__routes { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
 
 .route-pill {
-  padding: 0 5px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-3xs);
-  font-weight: 700;
-  letter-spacing: .03em;
-  line-height: 1.6;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--c-text-2);
-  border: 1px solid var(--c-border-mid);
-  border-radius: var(--r-xs);
 }
+.route-pill + .route-pill::before { content: '· '; color: var(--c-text-3); }
 
 .drug-row__dose {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  gap: 2px;
   text-align: right;
-  max-width: 45%;
+  max-width: 48%;
 }
 
 .drug-row__value {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--sp-1);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: var(--fs-md);
-  font-weight: 800;
-  letter-spacing: -.02em;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: -.01em;
   white-space: nowrap;
 }
 
-.drug-row__unit { font-size: var(--fs-xs); font-weight: 600; color: var(--c-text-3); }
+.drug-row__unit { font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 600; color: var(--c-text-2); }
 
 .drug-row__sub {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-xs);
   font-weight: 600;
-  color: var(--c-primary);
+  color: var(--c-text-2);
 }
 
 .drug-row__summary {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-xs);
-  color: var(--c-text-3);
+  color: var(--c-text-2);
 }
 
 .drug-row--custom {
-  margin: var(--sp-5) 0 var(--sp-2);
+  margin: var(--sp-6) 0 var(--sp-2);
   border: 1.5px dashed var(--c-border-mid);
-  border-radius: var(--r-lg);
+  border-radius: var(--r);
 }
 .drug-row--custom .drug-row__name { color: var(--c-primary); }
 
-/* ── Tags — short uppercase flags that ride next to a name ─────────────────── */
+/* ── Tags — short flags that ride next to a name ──────────────────────────────
+   StatusTag in the v3 system: tinted ground, coloured word, never smaller
+   than the 13px floor. One tone per clinical meaning. */
 .tag {
-  display: inline-block;
-  padding: 1px 5px;
-  font-size: 0.625rem;
-  font-weight: 800;
-  letter-spacing: .06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-3xs);
+  font-weight: 700;
+  letter-spacing: .02em;
   line-height: 1.4;
-  border-radius: 4px;
-  border: 1px solid currentColor;
+  border-radius: var(--r-xs);
   white-space: nowrap;
 }
-.tag--alert { color: var(--c-error); }
-.tag--sos   { color: var(--c-error); background: var(--c-error-bg); border-color: transparent; }
-.tag--draft { color: var(--c-warn); background: var(--c-warn-bg); border-color: transparent; }
-.tag--cap   { color: var(--c-warn); background: var(--c-warn-bg); border-color: transparent; font-family: var(--font-sans); letter-spacing: .04em; }
+.tag--alert { color: var(--c-error); background: var(--c-error-bg); }
+.tag--sos   { color: var(--c-error); background: var(--c-error-bg); }
+.tag--draft { color: var(--c-text-2); background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-border-mid); }
+.tag--cap   { color: var(--c-warn); background: var(--c-warn-bg); }
+.tag--ok    { color: var(--c-success); background: var(--c-success-bg); }
 
 /* ── Drug page head ───────────────────────────────────────────────────────── */
 .page-head--drug { padding-bottom: var(--sp-3); }
@@ -4214,17 +4194,10 @@ body {
   align-items: center;
   gap: var(--sp-2);
   font-weight: 700;
-  color: var(--_grp, var(--c-text-2));
+  color: var(--c-text);
 }
 
-.group-tag__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--_grp, var(--c-border-mid));
-}
-
-.drug-meta__item { color: var(--c-text-3); }
+.drug-meta__item { color: var(--c-text-2); }
 
 /* ── Route chips — one per regimen ────────────────────────────────────────── */
 .route-chips {
@@ -4256,10 +4229,10 @@ body {
   min-width: 4.5rem;
   padding: var(--sp-1) var(--sp-4);
   background: var(--c-surface);
-  border: 1.5px solid var(--c-border);
-  border-radius: var(--r);
+  border: 1.5px solid var(--c-border-mid);
+  border-radius: var(--r-sm);
   cursor: pointer;
-  transition: border-color .12s, background .12s;
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
 }
 .route-chip__btn:hover { border-color: var(--c-border-mid); }
 
@@ -4270,14 +4243,13 @@ body {
 .route-chip__input:focus-visible + .route-chip__btn { box-shadow: var(--sh-ring); }
 
 .route-chip__route {
-  font-family: var(--font-mono);
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--c-text);
 }
 .route-chip__input:checked + .route-chip__btn .route-chip__route { color: var(--c-primary-dark); }
 
-.route-chip__label { font-size: var(--fs-2xs); color: var(--c-text-3); }
+.route-chip__label { font-size: var(--fs-2xs); color: var(--c-text-2); }
 
 /* ── Regimen notices — draft, high-alert, population ──────────────────────── */
 .notices { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
@@ -4300,8 +4272,8 @@ body {
 .prep {
   margin: 0 0 var(--sp-4);
   padding: var(--sp-3) var(--sp-4);
-  background: var(--c-primary-bg);
-  border-radius: var(--r-lg);
+  background: var(--c-info-bg);
+  border-radius: var(--r);
 }
 
 .prep__title {
@@ -4310,7 +4282,7 @@ body {
   font-weight: 800;
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: var(--c-primary-dark);
+  color: var(--c-info);
 }
 
 .prep__list {
@@ -4322,7 +4294,7 @@ body {
 }
 .prep__list dt { font-weight: 700; color: var(--c-text); }
 .prep__list dd { color: var(--c-text-2); }
-.prep__conc { font-family: var(--font-mono); font-weight: 700; color: var(--c-primary-dark); }
+.prep__conc { font-family: var(--font-mono); font-weight: 700; color: var(--c-text); }
 
 /* ── Warnings before the number ───────────────────────────────────────────── */
 .drug-alerts { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
@@ -4772,4 +4744,69 @@ a.review-item__name { color: var(--c-primary); }
   color: var(--c-text);
   background: var(--c-surface);
   box-shadow: 0 0 0 1px var(--c-border-mid);
+}
+
+/* ── Workspace — the drug list and the open drug ──────────────────────────────
+   Phone/tablet: one page at a time (the list at /obat, the drug at
+   /obat/:id). Desktop (≥1100px): the list stays in a scrolling column on the
+   left and the drug opens beside it, so moving between drugs is one click
+   and the list keeps its search, filter and scroll position. ───────────── */
+.workspace { min-width: 0; }
+.workspace--catalog .workspace__pane { display: none; }
+
+@media (min-width: 1100px) {
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    gap: var(--sp-8);
+    align-items: start;
+  }
+  .workspace--catalog .workspace__pane { display: block; }
+  .workspace__list {
+    position: sticky;
+    top: var(--header-h, 122px);
+    max-height: calc(100dvh - var(--header-h, 122px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-left: calc(-1 * var(--sp-2));
+    padding: 0 var(--sp-2) var(--sp-8);
+    scrollbar-width: thin;
+  }
+  .workspace__list .page-head { padding-top: var(--sp-5); }
+  .workspace__list .page-lede { font-size: var(--fs-sm); }
+  .workspace__pane { min-width: 0; padding-bottom: var(--sp-8); }
+  .workspace__pane .breadcrumb { display: none; }
+  .workspace__pane .page-head { padding-top: var(--sp-6); }
+}
+
+.page-title--pane { font-size: var(--fs-xl); }
+
+.workspace-empty {
+  position: sticky;
+  top: calc(var(--header-h, 122px) + var(--sp-6));
+  margin-top: var(--sp-6);
+  padding: var(--sp-8);
+  border: 1.5px dashed var(--c-border-mid);
+  border-radius: var(--r);
+  text-align: center;
+}
+.workspace-empty__slab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+  padding: var(--sp-4) var(--sp-8);
+  color: var(--readout-muted);
+  background: var(--readout);
+  border-radius: var(--r);
+}
+.workspace-empty__num { font-family: var(--font-mono); font-size: 2.5rem; font-weight: 700; line-height: 1; }
+.workspace-empty__unit { font-weight: 600; }
+.workspace-empty__title { font-size: var(--fs-md); font-weight: 700; color: var(--c-text); }
+.workspace-empty__hint { margin-top: var(--sp-1); font-size: var(--fs-sm); color: var(--c-text-2); }
+.workspace-empty kbd {
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  border: 1px solid var(--c-border-mid);
+  border-radius: var(--r-xs);
 }

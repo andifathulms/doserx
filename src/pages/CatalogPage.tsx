@@ -26,7 +26,16 @@ import { fmt } from '../lib/format'
  */
 const PINNED_MAX = 6
 
-export function CatalogPage({ customDrugs = [] }: { customDrugs?: CustomDrugPreset[] }) {
+interface CatalogPageProps {
+  customDrugs?: CustomDrugPreset[]
+  /** Rendered as the desktop workspace's list column beside an open drug:
+   *  the drug owns the page's <h1>, so the list's heading steps down. */
+  pane?: boolean
+  /** The drug open beside the list, marked in it. */
+  activeId?: string
+}
+
+export function CatalogPage({ customDrugs = [], pane = false, activeId }: CatalogPageProps) {
   const catalog = useCatalog()
   const review = useReviewMode()
   const { weightKg, population } = usePatient()
@@ -39,6 +48,19 @@ export function CatalogPage({ customDrugs = [] }: { customDrugs?: CustomDrugPres
   useEffect(() => {
     setFavorites(loadFavorites())
     setRecents(loadRecents())
+  }, [])
+
+  // "/" jumps to search from anywhere on the page (not while typing).
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+      e.preventDefault()
+      document.getElementById('drug-search')?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   const scoped = useMemo(
@@ -74,13 +96,17 @@ export function CatalogPage({ customDrugs = [] }: { customDrugs?: CustomDrugPres
   }, [catalog, favorites, recents, searching, sel.group])
 
   const row = (d: CatalogDrug) => (
-    <DrugRow key={d.id} drug={d} weightKg={weightKg} population={population} />
+    <DrugRow key={d.id} drug={d} weightKg={weightKg} population={population} active={d.id === activeId} />
   )
 
   return (
     <>
       <div className="page-head page-head--compact">
-        <h1 className="page-title" tabIndex={-1}>Obat</h1>
+        {pane ? (
+          <h2 className="page-title page-title--pane">Obat</h2>
+        ) : (
+          <h1 className="page-title" tabIndex={-1}>Obat</h1>
+        )}
         <p className="page-lede">
           {weightKg != null
             ? `Dosis lazim per kali untuk ${fmt(weightKg)} kg. Buka obat untuk rute lain dan cara hitungnya.`
@@ -88,7 +114,7 @@ export function CatalogPage({ customDrugs = [] }: { customDrugs?: CustomDrugPres
         </p>
       </div>
 
-      <SafetyBanner compact />
+      {!pane && <SafetyBanner compact />}
 
       {review && (
         <div className="review-banner" role="status">
@@ -102,16 +128,23 @@ export function CatalogPage({ customDrugs = [] }: { customDrugs?: CustomDrugPres
         </div>
       )}
 
-      <div className="drug-search-row">
+      <label className="drug-search">
+        <svg className="drug-search__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
         <input
-          className="input drug-search-input"
+          id="drug-search"
+          className="drug-search__input"
           type="search"
           placeholder="Cari obat, merek, atau keluhan…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Cari obat"
+          autoComplete="off"
         />
-      </div>
+        <kbd className="drug-search__kbd" aria-hidden="true">/</kbd>
+      </label>
 
       <GroupFilter drugs={catalog} value={sel} onChange={setSel} />
 
@@ -137,7 +170,6 @@ export function CatalogPage({ customDrugs = [] }: { customDrugs?: CustomDrugPres
             {customDrugs.map((c) => (
               <li key={c.id}>
                 <Link to={`/obat/${c.id}`} className="drug-row" data-group="Lain-lain & Nutrisi">
-                  <span className="drug-row__bar" aria-hidden="true" />
                   <span className="drug-row__main">
                     <span className="drug-row__name">{c.name}</span>
                     <span className="drug-row__meta">
@@ -162,7 +194,6 @@ export function CatalogPage({ customDrugs = [] }: { customDrugs?: CustomDrugPres
         grouped.map(([group, list]) => (
           <section key={group} className="drug-section" aria-labelledby={`g-${slug(group)}`}>
             <h2 className="drug-section__title" id={`g-${slug(group)}`} data-group={group}>
-              <span className="drug-section__dot" aria-hidden="true" />
               {group} <span className="drug-section__count">{fmt(list.length)}</span>
             </h2>
             <ul className="drug-list">{list.map(row)}</ul>
@@ -190,10 +221,12 @@ function DrugRow({
   drug,
   weightKg,
   population,
+  active = false,
 }: {
   drug: CatalogDrug
   weightKg: number | null
   population: 'anak' | 'dewasa'
+  active?: boolean
 }) {
   const regimen = pickRegimen(drug, population)
   const q = weightKg != null ? quickDose(regimen, weightKg) : null
@@ -202,8 +235,12 @@ function DrugRow({
 
   return (
     <li>
-      <Link to={`/obat/${drug.id}`} className="drug-row" data-group={drug.group}>
-        <span className="drug-row__bar" aria-hidden="true" />
+      <Link
+        to={`/obat/${drug.id}`}
+        className="drug-row"
+        data-group={drug.group}
+        aria-current={active ? 'page' : undefined}
+      >
         <span className="drug-row__main">
           <span className="drug-row__name">
             {drug.name}
@@ -221,7 +258,7 @@ function DrugRow({
           {q ? (
             <>
               <span className="drug-row__value">
-                {q.capped && <span className="tag tag--cap">MAKS</span>}
+                {q.capped && <span className="tag tag--cap">maks</span>}
                 {q.value}
                 <span className="drug-row__unit"> {q.unit}</span>
               </span>
