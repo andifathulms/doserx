@@ -82,8 +82,13 @@ function App() {
   const showPatient =
     routeId === 'calculator' || routeId === 'catalog' || routeId === 'drug' || routeId === 'darurat'
 
+  const landing = routeId === 'home' || routeId === 'home-en'
+
   return (
     <PatientProvider>
+      {/* The landing is a front door, not a tool: it drops the task bar and
+          rail and gets its own header. Everything else is the app shell. */}
+      <div className={`shell${landing ? ' shell--landing' : ''}`}>
       <SkipLink />
       {/* The header sits OUTSIDE .app so its bar spans the viewport while its
           inner container lines up with the page content. Nested inside, it was
@@ -93,6 +98,7 @@ function App() {
         path={path}
         historyCount={history.length}
         showPatient={showPatient}
+        landing={landing ? (routeId === 'home-en' ? 'en' : 'id') : undefined}
       />
       <RouteAnnouncer routeId={routeId} />
 
@@ -185,7 +191,8 @@ function App() {
       </footer>
       </div>
 
-      <BottomNav path={path} historyCount={history.length} />
+      {!landing && <BottomNav path={path} historyCount={history.length} />}
+      </div>
     </PatientProvider>
   )
 }

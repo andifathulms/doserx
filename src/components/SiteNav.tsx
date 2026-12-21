@@ -86,9 +86,17 @@ interface SiteHeaderProps {
   /** Tool screens pin the patient bar under the header, inside the same
    *  sticky element, so the weight stays in reach while scrolling results. */
   showPatient?: boolean
+  /** On the landing: its own links and a "open the calculator" button, in
+   *  the page's language, instead of the app's task links. */
+  landing?: 'id' | 'en'
 }
 
-export function SiteHeader({ historyCount, path, showPatient = false }: SiteHeaderProps) {
+const LANDING_NAV = {
+  id: { how: 'Cara kerja', sources: 'Sumber', open: 'Buka kalkulator', about: '/tentang' },
+  en: { how: 'How it works', sources: 'Sources', open: 'Open the calculator', about: '/en/about' },
+} as const
+
+export function SiteHeader({ historyCount, path, showPatient = false, landing }: SiteHeaderProps) {
   // Publish the sticky header's height as --header-h, so the desktop
   // workspace's list column can stick right under it whatever the patient
   // bar is showing (estimate note, age estimator).
@@ -114,6 +122,21 @@ export function SiteHeader({ historyCount, path, showPatient = false }: SiteHead
           Dose<span>Rx</span>
         </Link>
 
+        {landing ? (
+          <>
+            <nav className="site-nav site-nav--landing" aria-label={landing === 'id' ? 'Halaman ini' : 'This page'}>
+              <a href="#cara-kerja" className="site-nav__link">{LANDING_NAV[landing].how}</a>
+              <Link to={LANDING_NAV[landing].about} className="site-nav__link">{LANDING_NAV[landing].sources}</Link>
+            </nav>
+            <div className="site-header__actions">
+              <ThemeToggle />
+              <Link to="/obat" className="btn btn--primary site-header__cta">
+                {LANDING_NAV[landing].open}
+              </Link>
+            </div>
+          </>
+        ) : (
+        <>
         <nav className="site-nav" aria-label="Navigasi utama">
           {NAV_ITEMS.map((item) => {
             const active = itemActive(path, item)
@@ -154,6 +177,8 @@ export function SiteHeader({ historyCount, path, showPatient = false }: SiteHead
           </Link>
           <ThemeToggle />
         </div>
+        </>
+        )}
       </div>
       {showPatient && <PatientBar />}
     </header>
