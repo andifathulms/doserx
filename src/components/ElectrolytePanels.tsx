@@ -72,8 +72,8 @@ export function SodiumCorrection() {
         <div className="result-card">
           <AnswerPanel
             label="Bolus NaCl 3%"
-            primary={{ label: 'NaCl 3%', value: bolus.volumeMl, unit: 'mL', sub: 'IV dalam 10–20 menit' }}
-            secondary={{ label: 'Natrium', value: bolus.sodiumMeq, unit: 'mEq' }}
+            primary={{ label: 'NaCl 3%', value: fmt(bolus.volumeMl), unit: 'mL', sub: 'IV dalam 10–20 menit' }}
+            secondary={{ label: 'Natrium', value: fmt(bolus.sodiumMeq), unit: 'mEq' }}
             capped={bolus.capped}
             facts={['2 mL/kg, maks 100 mL', 'ulang hingga 3× bila gejala menetap']}
             steps={bolus.steps}
@@ -118,8 +118,8 @@ export function SodiumCorrection() {
             <div className="result-card">
               <AnswerPanel
                 label="Defisit natrium"
-                primary={{ label: 'NaCl 3%', value: deficit.volumeMl, unit: 'mL', sub: `defisit ${fmt(deficit.deficitMeq)} mEq` }}
-                secondary={{ label: 'Paling cepat', value: deficit.minHours, unit: 'jam' }}
+                primary={{ label: 'NaCl 3%', value: fmt(deficit.volumeMl), unit: 'mL', sub: `defisit ${fmt(deficit.deficitMeq)} mEq` }}
+                secondary={{ label: 'Paling cepat', value: fmt(deficit.minHours), unit: 'jam' }}
                 facts={[`≈ ${fmt(deficit.rateMlPerHr)} mL/jam`, `maks naik ${fmt(NA_MAX_RISE_PER_24H)} mEq/L per 24 jam`]}
                 steps={deficit.steps}
               />
@@ -173,8 +173,8 @@ export function PotassiumCorrection() {
         <div className="result-card">
           <AnswerPanel
             label="Koreksi kalium"
-            primary={{ label: 'Tambahkan KCl', value: out.kclMl, unit: 'mL', sub: `${fmt(out.doseMeq)} mEq ke ${bagMl} mL` }}
-            secondary={{ label: 'Kecepatan', value: out.rateMlPerHr, unit: 'mL/jam', sub: `${hours} jam` }}
+            primary={{ label: 'Tambahkan KCl', value: fmt(out.kclMl), unit: 'mL', sub: `${fmt(out.doseMeq)} mEq ke ${bagMl} mL` }}
+            secondary={{ label: 'Kecepatan', value: fmt(out.rateMlPerHr), unit: 'mL/jam', sub: `${hours} jam` }}
             capped={out.cappedDose}
             facts={[`${fmt(out.finalMeqPerL)} mEq/L`, `${fmt(out.rateMeqPerKgHr)} mEq/kg/jam`]}
             steps={out.steps}

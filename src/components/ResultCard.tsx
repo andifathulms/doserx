@@ -115,7 +115,7 @@ export function ResultCard({
     result.volume != null
       ? {
           label: 'Volume / kali',
-          value: result.volume,
+          value: fmt(result.volume),
           unit: 'mL',
           sub: concentration != null ? `${fmt(concentration)} mg/mL` : undefined,
         }
@@ -237,7 +237,7 @@ export function ResultCard({
         label={`Hasil ${drugName}`}
         primary={{
           label: 'Dosis / kali',
-          value: result.perDose,
+          value: fmt(result.perDose),
           unit: 'mg',
           sub: freqText(freq, freqMax),
         }}

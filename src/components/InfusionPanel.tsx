@@ -53,8 +53,8 @@ function InfusionResultCard({
           run infusions on a gravity set, not a pump. */}
       <AnswerPanel
         label={`Hasil infus ${drug.name}`}
-        primary={{ label: 'Kecepatan', value: result.ratePerHr, unit: 'mL/jam' }}
-        secondary={{ label: 'Makro · 20 gtt/mL', value: result.dropsMacro, unit: 'tpm' }}
+        primary={{ label: 'Kecepatan', value: fmt(result.ratePerHr), unit: 'mL/jam' }}
+        secondary={{ label: 'Makro · 20 gtt/mL', value: fmt(result.dropsMacro), unit: 'tpm' }}
         facts={[`Mikro ${fmt(result.dropsMicro)} tpm`, `Total ${fmt(result.totalDose)} ${result.totalDoseUnit}`]}
         steps={result.steps}
       />

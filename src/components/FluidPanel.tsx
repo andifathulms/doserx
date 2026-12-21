@@ -85,8 +85,8 @@ function FluidRateResultCard({ result, fluidType }: { result: FluidRateResult; f
 
       <AnswerPanel
         label={`Hasil rumatan ${fluidType}`}
-        primary={{ label: 'Kecepatan', value: result.ratePerHr, unit: 'mL/jam' }}
-        secondary={{ label: 'Makro · 20 gtt/mL', value: result.dropsMacro, unit: 'tpm' }}
+        primary={{ label: 'Kecepatan', value: fmt(result.ratePerHr), unit: 'mL/jam' }}
+        secondary={{ label: 'Makro · 20 gtt/mL', value: fmt(result.dropsMacro), unit: 'tpm' }}
         facts={[
           `Mikro ${fmt(result.dropsMicro)} tpm`,
           `Transfusi ${fmt(result.dropsTransfusion)} tpm`,
@@ -150,8 +150,8 @@ function DextroseResultCard({ result, concentration }: { result: DextroseResult;
 
       <AnswerPanel
         label={`Hasil koreksi dekstrosa ${concentration}`}
-        primary={{ label: 'Volume', value: result.volumeMl, unit: 'mL', sub: concentration }}
-        secondary={{ label: 'Dosis', value: result.doseGram, unit: 'g' }}
+        primary={{ label: 'Volume', value: fmt(result.volumeMl), unit: 'mL', sub: concentration }}
+        secondary={{ label: 'Dosis', value: fmt(result.doseGram), unit: 'g' }}
         steps={result.steps}
       />
 
